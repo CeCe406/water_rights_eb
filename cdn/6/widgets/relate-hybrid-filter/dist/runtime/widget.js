@@ -1,1 +1,1949 @@
-System.register(["jimu-core/emotion","jimu-core","jimu-arcgis"],function(e,t){var r={},o={},i={};return{setters:[function(e){r.jsx=e.jsx,r.jsxs=e.jsxs},function(e){o.React=e.React},function(e){i.JimuMapViewComponent=e.JimuMapViewComponent}],execute:function(){e((()=>{var e={686(e){"use strict";e.exports=i},244(e){"use strict";e.exports=o},386(e){"use strict";e.exports=r}},t={};function n(r){var o=t[r];if(void 0!==o)return o.exports;var i=t[r]={exports:{}};return e[r](i,i.exports,n),i.exports}n.d=(e,t)=>{for(var r in t)n.o(t,r)&&!n.o(e,r)&&Object.defineProperty(e,r,{enumerable:!0,get:t[r]})},n.o=(e,t)=>Object.prototype.hasOwnProperty.call(e,t),n.r=e=>{"undefined"!=typeof Symbol&&Symbol.toStringTag&&Object.defineProperty(e,Symbol.toStringTag,{value:"Module"}),Object.defineProperty(e,"__esModule",{value:!0})},n.p="";var l={};return n.p=window.jimuConfig.baseUrl,(()=>{"use strict";n.r(l),n.d(l,{__set_webpack_public_path__:()=>$,default:()=>E});var e=n(386),t=n(244),r=n(686),o=function(e,t,r,o){return new(r||(r=Promise))(function(i,n){function l(e){try{a(o.next(e))}catch(e){n(e)}}function s(e){try{a(o.throw(e))}catch(e){n(e)}}function a(e){var t;e.done?i(e.value):(t=e.value,t instanceof r?t:new r(function(e){e(t)})).then(l,s)}a((o=o.apply(e,t||[])).next())})};const{useState:i,useEffect:s,useRef:a}=t.React,c=["PARCELID","PARCEL_ID","parcelid","parcel_id","Parcel_ID","GEOCODE","geocode","PARCEL","parcel","PARCEL_NUM","PARCEL_NO","TAXID","PARID"],d=["wtr_id","WTR_ID","wr_id","WR_ID","wrkey","WRKEY","water_right_number"],u=["gnis_name","GNIS_NAME","source_name","SOURCE_NAME","STREAM_NAME","stream_name"],p=["DITCH_NAME","ditch_name","NAME","name","CANAL_NAME","canal_name"],f=["DITCH","ditch","DITCH_NAME","ditch_name","CANAL_NAME","canal_name","CONVEYANCE_NAME","conveyance_name"],h=["DITCH_NAME","ditch_name","SOURCE_NAME","source_name","STREAM_NAME","stream_name","NAME","name","IRRIG_TYPE","irrig_type","TYPE","type","ACRES","acres","GISAcres","TOTAL_ACRES"],y=e=>null==e?"":String(e).trim().toUpperCase().replace(/[^A-Z0-9]/g,""),g=(e,t)=>{if(!(null==e?void 0:e.attributes))return null;for(const r of t)for(const t of Object.keys(e.attributes))if(t.toLowerCase()===r.toLowerCase()&&null!==e.attributes[t]&&void 0!==e.attributes[t]){const r=String(e.attributes[t]).trim();if(r.length>0)return r}return null},m=(e,t)=>{const r=((null==e?void 0:e.fields)||[]).map(e=>e.name);for(const e of t){const t=r.find(t=>t.toLowerCase()===e.toLowerCase());if(t)return t}return null},v=(e,t)=>{const r=((null==e?void 0:e.fields)||[]).map(e=>e.name).filter(Boolean);if(0===r.length)return["*"];const o=new Set,i=(null==e?void 0:e.objectIdField)||"OBJECTID",n=r.find(e=>e.toLowerCase()===i.toLowerCase());n&&o.add(n);for(const e of t)for(const t of e){const e=r.find(e=>e.toLowerCase()===t.toLowerCase());e&&o.add(e)}return o.size>0?Array.from(o):["*"]},x=(e,t)=>{var r,o;if(!e||"number"!=typeof e.x||"number"!=typeof e.y||!Array.isArray(null==t?void 0:t.paths))return 0;const i=(null===(r=e.spatialReference)||void 0===r?void 0:r.wkid)||(null===(o=t.spatialReference)||void 0===o?void 0:o.wkid)||0;let n=1,l=1;if(4326===i||4269===i||Math.abs(e.x)<=180&&Math.abs(e.y)<=90)l=110540,n=111320*Math.cos(e.y*Math.PI/180);else if(3857===i||102100===i||102113===i){const t=2*Math.atan(Math.exp(e.y/6378137))-Math.PI/2,r=Math.cos(t);n=r,l=r}else 2256!==i&&102700!==i&&103094!==i||(n=.3048,l=.3048);const s=e.x*n,a=e.y*l;let c=1/0;for(const e of t.paths)if(Array.isArray(e)&&0!==e.length){if(1===e.length){const t=e[0][0]*n-s,r=e[0][1]*l-a;c=Math.min(c,t*t+r*r);continue}for(let t=0;t<e.length-1;t++){const r=e[t][0]*n,o=e[t][1]*l,i=e[t+1][0]*n-r,d=e[t+1][1]*l-o,u=i*i+d*d;let p=u>0?((s-r)*i+(a-o)*d)/u:0;p<0?p=0:p>1&&(p=1);const f=r+p*i-s,h=o+p*d-a,y=f*f+h*h;y<c&&(c=y)}}return c===1/0?0:Math.sqrt(c)},b=(e,t)=>{if(!Array.isArray(e))return[];const r=(null==t?void 0:t.wkid)||0,o=4326===r||4269===r?9e-10:9;return e.map(e=>{if(!Array.isArray(e)||e.length<=3)return e;const t=[e[0]];let r=e[0];for(let i=1;i<e.length-1;i++){const n=e[i],l=n[0]-r[0],s=n[1]-r[1];l*l+s*s>=o&&(t.push(n),r=n)}return t.push(e[e.length-1]),t})},w=e=>String(e).replace(/'/g,"''").trim(),P=(e,t)=>`UPPER(${e}) LIKE UPPER('%${w(t)}%')`,F=(e,t)=>`UPPER(${e}) = UPPER('${w(t)}')`,j=e=>{const t=y(e),r=new Set;return e&&e.trim()&&r.add(e.trim()),t&&r.add(t),17===t.length&&r.add(`${t.slice(0,2)}-${t.slice(2,6)}-${t.slice(6,8)}-${t.slice(8,9)}-${t.slice(9,11)}-${t.slice(11,13)}-${t.slice(13,17)}`),Array.from(r)},D=e=>e?String(e).split(/[,;|]/).map(e=>e.trim()).filter(e=>e.length>1):[],C=e=>{const t=e.replace(/\s*\b(DITCHES|DITCH|CANAL|LATERAL|FLUME|PIPELINE)\b\s*$/i,"").trim();return t.length>1&&t.toLowerCase()!==e.toLowerCase()?t:null},O=e=>o(void 0,void 0,void 0,function*(){try{e&&"function"==typeof e.load&&(yield e.load())}catch(e){}});function E(t){var n,l;const[w,E]=i(null),[$,I]=i(!1),[S,L]=i("Click a POD point or POU parcel on the map."),[A,T]=i({streamFeatures:[],podFeatures:[],activePOD:null,ditchFeatures:[],irrigationPolyFeatures:[],pouFeatures:[],activePOU:null,selectionType:null}),[k,R]=i(null),[N,_]=i([]),[M,z]=i(!1!==(null===(n=t.config)||void 0===n?void 0:n.autoZoom)),U=a([]),B=a([]),W=a(new Map),J=a(new Map),q=a({}),V=e=>o(this,void 0,void 0,function*(){if(!e||!(null==w?void 0:w.view)||"function"!=typeof w.view.whenLayerView)return null;if(W.current.has(e))return W.current.get(e);try{const t=yield w.view.whenLayerView(e);return t&&W.current.set(e,t),t||null}catch(e){return null}});s(()=>{W.current.clear(),J.current.clear()},[w]);const G=()=>{var e;if(U.current.length>0&&(null===(e=null==w?void 0:w.view)||void 0===e?void 0:e.graphics)){try{w.view.graphics.removeMany(U.current)}catch(e){try{w.view.graphics.removeAll()}catch(e){}}U.current=[]}B.current.length>0&&(B.current.forEach(e=>{try{e.remove()}catch(e){}}),B.current=[])},Q=()=>{Object.values(q.current).forEach(({layer:e,layerView:t,useLvFilter:r,originalExp:o,originalLvFilter:i})=>{try{r&&t?t.filter=i||null:e&&(e.definitionExpression=o||null)}catch(e){console.warn("Error resetting layer filter:",e)}}),q.current={}},Z=g,H=()=>{var e;if(!(null===(e=null==w?void 0:w.view)||void 0===e?void 0:e.map))return{podLayer:null,pouLayer:null,streamLayer:null,ditchLayer:null,irrigationPolyLayer:null};const t=w.view.map.allLayers.toArray().filter(e=>"feature"===e.type);w.view.map.allLayers.forEach(e=>{(null==e?void 0:e.allSublayers)&&"function"==typeof e.allSublayers.forEach&&e.allSublayers.forEach(e=>{e&&"function"==typeof e.queryFeatures&&t.push(e)})});const r=new Set,o=(...e)=>{for(const o of e){const e=t.find(e=>!r.has(e)&&o(e));if(e)return r.add(e),e}return null},i=e=>t=>!!t.title&&e.test(t.title),n=e=>!e.geometryType||"polygon"===e.geometryType,l=o(i(/points of diversion|point of diversion/i),i(/diversion|\bpod\b/i),e=>"point"===e.geometryType),s=o(i(/places of use parcels|places of use|place of use/i),i(/\bpou\b/i)),a=o(i(/wr - wrs ditches|wrs ditches/i),e=>(!e.geometryType||"polyline"===e.geometryType)&&i(/ditch|ditches|canal|canals|lateral/i)(e));return{podLayer:l,pouLayer:s,streamLayer:o(i(/montana hydrography nhdflowline|nhdflowline/i),e=>(!e.geometryType||"polyline"===e.geometryType)&&i(/hydrography|stream|streams|river|rivers|flowline|creek/i)(e)),ditchLayer:a,irrigationPolyLayer:o(i(/montana statewide irrigation dataset|statewide irrigation dataset/i),e=>n(e)&&i(/wr\s*-\s*wrs.*irrigat|wrs.*irrigat|irrigation\s*polygons?|irrigated\s*lands?|irrigated\s*polygons?|irrigated\s*areas?|wrs.*polygons?/i)(e),e=>n(e)&&i(/irrigat|\bwrs\b/i)(e),e=>"polygon"===e.geometryType&&!!e.title&&!/places of use|\bpou\b|district|county|boundary|section|township|cadastral|parcel/i.test(e.title))}},Y=(e,t,r)=>o(this,void 0,void 0,function*(){var o,i,n;try{const l=!(!g(t,c)&&!g(t,d)),s="POU"===r||!!g(t,u);if((null==t?void 0:t.geometry)&&l&&s)return t.layer||(t.layer=e),t;const a=e.objectIdField||"OBJECTID",p=(null===(o=t.attributes)||void 0===o?void 0:o[a])||(null===(i=t.attributes)||void 0===i?void 0:i.OBJECTID)||(null===(n=t.attributes)||void 0===n?void 0:n.FID);if(null!=p){yield O(e);const t=e.createQuery();t.objectIds=[p],t.outFields=v(e,[c,d,u,f]),t.returnGeometry=!0;const r=yield e.queryFeatures(t);if(r.features&&r.features.length>0)return r.features[0].layer||(r.features[0].layer=e),r.features[0]}}catch(e){console.warn("Full feature query failed:",e)}return t}),K=(e,t)=>o(this,void 0,void 0,function*(){var r;if(!e)return;if(!q.current[e.id]){const t=yield V(e),r=!(!t||!("filter"in t));q.current[e.id]={layer:e,layerView:t,useLvFilter:r,originalExp:e.definitionExpression||null,originalLvFilter:r&&t.filter||null,appliedIds:[]}}const o=q.current[e.id],i=e.objectIdField||"OBJECTID",n=/^[A-Za-z0-9_]+$/.test(i)?i:"OBJECTID",l=t.map(e=>{var t;return Number(null===(t=e.attributes)||void 0===t?void 0:t[i])}).filter(e=>Number.isFinite(e)),s=Array.from(new Set([...o.appliedIds,...l]));o.appliedIds=s;const a=o.useLvFilter?5e3:900;if(s.length>a)return console.warn(`[Filter] ${s.length} ids for "${e.title}" exceeds ${a}; leaving layer unfiltered.`),void delete q.current[e.id];const c=s.length>0?`${n} IN (${s.join(",")})`:"1=0";if(o.useLvFilter&&o.layerView){const e=null===(r=o.originalLvFilter)||void 0===r?void 0:r.where;o.layerView.filter={where:e&&"1=0"!==c?`(${e}) AND (${c})`:c}}else{const t=o.originalExp;e.definitionExpression="1=0"===c?"1=0":t?`(${t}) AND (${c})`:c}}),X=(e,t,r,i,n,l,s)=>o(this,void 0,void 0,function*(){if(!e)return{features:[],note:`${l} layer not found in this map`};yield O(e);const a=m(e,r),c=e.objectIdField||"OBJECTID",d=v(e,[r]),u=[],p=t.map(e=>Array.from(new Set(e.filter(e=>!!e&&String(e).trim().length>1)))).filter(e=>e.length>0),f=()=>o(this,void 0,void 0,function*(){var t;if(0===p.length)return u.push("POD carries no usable name"),[];if(!a)return u.push(`no name field on layer (looked for ${r.slice(0,4).join(", ")})`),[];for(const r of p){try{const o=e.createQuery();o.where=r.map(e=>P(a,e)).join(" OR "),i&&(o.geometry=i,o.distance=5e3,o.units="meters",o.spatialRelationship="intersects"),o.outFields=d,o.returnGeometry=!0,o.num=250;const n=yield e.queryFeatures(o);if(null===(t=n.features)||void 0===t?void 0:t.length){const t=new Map;return n.features.forEach(r=>{var o,i;r.layer||(r.layer=e);const n=null!==(i=null===(o=r.attributes)||void 0===o?void 0:o[c])&&void 0!==i?i:r;t.has(n)||t.set(n,r)}),u.push(`${a} ~ ${r.map(e=>`"${e}"`).join(" | ")} => ${t.size} feature(s)`),Array.from(t.values())}}catch(e){return u.push(`name query failed (${(null==e?void 0:e.message)||e})`),console.warn(`[${l}] name query failed:`,e),[]}u.push(`name ${r.map(e=>`"${e}"`).join(" / ")} matched nothing within 5 km`)}return[]}),h=()=>o(this,void 0,void 0,function*(){if(!i)return u.push("POD has no geometry to search from"),[];const t=Array.from(new Set([n,4*n,10*n,1e3])).filter(e=>e>0).sort((e,t)=>e-t),r=t[t.length-1];try{const o=e.createQuery();o.geometry=i,o.distance=r,o.units="meters",o.spatialRelationship="intersects",o.outFields=d,o.returnGeometry=!0,o.num=60;const n=(yield e.queryFeatures(o)).features||[];if(0===n.length)return u.push(`nothing within ${r} m of the POD`),[];n.forEach(t=>{t.layer||(t.layer=e)});const l=n.map(e=>({feature:e,dist:x(i,e.geometry)}));for(const e of t){const t=l.filter(t=>t.dist<=e).map(e=>e.feature);if(t.length>0)return u.push(`matched within ${e} m (${t.length})`),t}return u.push(`matched within ${r} m (${n.length})`),n}catch(e){return u.push(`${r} m search failed (${(null==e?void 0:e.message)||e})`),console.warn(`[${l}] spatial search failed:`,e),[]}}),y="name-first"===s?[f,h]:[h,f];for(const e of y){const t=yield e();if(t.length>0)return{features:t,note:u.join("; ")}}return{features:[],note:u.join("; ")}}),ee=(e,t,r)=>o(this,void 0,void 0,function*(){yield O(e);const o=m(e,t);if(!o||!r)return[];const i=j(r);if(0===i.length)return[];try{const n=e.createQuery();n.where=i.map(e=>F(o,e)).join(" OR "),n.outFields=v(e,[c,d,u,f]),n.returnGeometry=!0,n.num=500;const l=(yield e.queryFeatures(n)).features||[];l.forEach(t=>{t.layer||(t.layer=e)});const s=y(r),a=l.filter(e=>y(g(e,t))===s);return a.length>0?a:l}catch(e){return console.warn("[ID match] failed:",e),[]}}),te=(e,t,r)=>o(this,void 0,void 0,function*(){if(!e||!t)return[];try{const o=e.createQuery();o.geometry=t,o.distance=r,o.units="meters",o.spatialRelationship="intersects",o.outFields=v(e,[c,d,u,f]),o.returnGeometry=!0,o.num=50;const i=(yield e.queryFeatures(o)).features||[];return i.forEach(t=>{t.layer||(t.layer=e)}),i}catch(e){return console.warn("[Spatial match] failed:",e),[]}}),re=(e,t,r)=>o(this,void 0,void 0,function*(){var i;if(!e)return{features:[],note:"Irrigation polygon layer not found in this map"};if(0===t.length&&0===r.length)return{features:[],note:"no linked stream or ditch to intersect against"};yield O(e);const n=e.objectIdField||"OBJECTID",l=v(e,[h]),s=new Map,a=[],c=new Map;for(const e of[...t,...r]){const t=null==e?void 0:e.geometry;if(t&&Array.isArray(t.paths)&&t.paths.length>0){const e=String((null===(i=t.spatialReference)||void 0===i?void 0:i.wkid)||"default");c.has(e)||c.set(e,[]),c.get(e).push(t)}}const d=[];return c.forEach(e=>{for(let t=0;t<e.length;t+=60){const r=e.slice(t,t+60),o=r[0].spatialReference,i="function"==typeof r[0].clone?r[0].clone():{type:"polyline",paths:[],spatialReference:o},n=[];r.forEach(e=>{Array.isArray(e.paths)&&e.paths.forEach(e=>n.push(e))}),i.paths=b(n,o),d.push(i)}}),0===d.length?{features:[],note:"waterways carried no valid polyline geometry"}:(yield Promise.all(d.map(t=>o(this,void 0,void 0,function*(){var r;try{const o=e.createQuery();o.geometry=t,o.spatialRelationship="intersects",o.outFields=l,o.returnGeometry=!0,o.num=500;const i=yield e.queryFeatures(o);(null===(r=i.features)||void 0===r?void 0:r.length)&&i.features.forEach(t=>{var r,o;t.layer||(t.layer=e);const i=null!==(o=null===(r=t.attributes)||void 0===r?void 0:r[n])&&void 0!==o?o:t;s.has(i)||s.set(i,t)})}catch(e){a.push(`intersect query failed (${(null==e?void 0:e.message)||e})`),console.warn("[Irrigation Polys] intersect query failed:",e)}}))),s.size>0?a.push(`matched ${s.size} polygon(s) along linked stream/ditch`):0===a.length&&a.push("no irrigation polygons intersected by linked stream or ditch"),{features:Array.from(s.values()),note:a.join("; ")})});s(()=>{if(!(null==w?void 0:w.view))return;const e=w.view.on("click",e=>o(this,void 0,void 0,function*(){try{I(!0),L("Identifying feature...");const t=(yield w.view.hitTest(e)).results.filter(e=>{var t;return"graphic"===e.type&&(null===(t=e.graphic)||void 0===t?void 0:t.layer)});if(!t||0===t.length)return void I(!1);const{podLayer:r,pouLayer:o}=H();let i=null,n=null;for(const e of t){const t=e.graphic;if(r&&(t.layer===r||t.layer.id===r.id||/points of diversion|diversion|pod/i.test(t.layer.title||""))){i=t;break}if(o&&(t.layer===o||t.layer.id===o.id||/places of use|place of use|pou/i.test(t.layer.title||""))){n=t;break}}if(i){const e=yield Y(r,i,"POD");console.log("[Selected POD Attributes]:",e.attributes),yield oe("POD",e)}else if(n){const e=yield Y(o,n,"POU");console.log("[Selected POU Attributes]:",e.attributes),yield oe("POU",e)}else L("Click on a Point of Diversion or Place of Use Parcel.")}catch(e){console.error("Click trace error:",e),L("Error linking features.")}finally{I(!1)}}));return()=>{e.remove()}},[w,M]);const oe=(e,r)=>o(this,void 0,void 0,function*(){var o,i,n,l,s,a,h;Q();const{podLayer:y,pouLayer:g,streamLayer:m,ditchLayer:x,irrigationPolyLayer:b}=H(),w="POD"===e?y:g;r&&!r.layer&&w&&(r.layer=w);const P=(null==w?void 0:w.objectIdField)||"OBJECTID",F=null!==(l=null!==(i=null===(o=null==r?void 0:r.attributes)||void 0===o?void 0:o[P])&&void 0!==i?i:null===(n=null==r?void 0:r.attributes)||void 0===n?void 0:n.OBJECTID)&&void 0!==l?l:null===(s=null==r?void 0:r.attributes)||void 0===s?void 0:s.FID,j=null!=F&&Number.isFinite(Number(F))?`${e}:${Number(F)}`:null;if(j&&J.current.has(j)){const e=J.current.get(j),t=e.chain;T(t),yield Promise.all([K(y,t.podFeatures),K(g,t.pouFeatures),K(m,t.streamFeatures),K(x,t.ditchFeatures),K(b,t.irrigationPolyFeatures)]),yield ie(t);const r=[...e.notes,"Served from session trace cache (0 network queries)"];_(r);const o=`${t.podFeatures.length} POD, ${t.pouFeatures.length} POU, ${t.streamFeatures.length} stream, ${t.ditchFeatures.length} ditch, ${t.irrigationPolyFeatures.length} irrigation poly`;return void L(0===t.streamFeatures.length||0===t.pouFeatures.length||0===t.podFeatures.length?`Partial link - ${o}. See Diagnostics below.`:`Linked: ${o}.`)}let E=[],$=[],I=null;const S=[];if(S.push(`Layers - POD: ${(null==y?void 0:y.title)||"NOT FOUND"} | POU: ${(null==g?void 0:g.title)||"NOT FOUND"} | Stream: ${(null==m?void 0:m.title)||"NOT FOUND"} | Ditch: ${(null==x?void 0:x.title)||"NOT FOUND"} | Irrigation Polys: ${(null==b?void 0:b.title)||"NOT FOUND"}`),yield Promise.all([y,g,m,x,b].map(O)),"POD"===e){I=r,E=[r];const e=Z(r,c),t=Z(r,d);if(console.log(`[POD -> POU] Parcel Value: "${e}", Water Right ID: "${t}"`),g)try{const o=(g.fields||[]).map(e=>e.name),i=[];if(e&&c.forEach(t=>{const r=o.find(e=>e.toLowerCase()===t.toLowerCase());if(r){const t=e.replace(/'/g,"''");i.push(`${r} = '${t}'`),i.push(`${r} LIKE '%${t}%'`)}}),t&&d.forEach(e=>{const r=o.find(t=>t.toLowerCase()===e.toLowerCase());if(r){const e=t.replace(/'/g,"''");i.push(`${r} = '${e}'`)}}),i.length>0){const e=g.createQuery();e.where=i.join(" OR "),e.outFields=v(g,[c,d]),e.returnGeometry=!0,console.log("[Executing POU Query]:",e.where);$=(yield g.queryFeatures(e)).features||[],$.forEach(e=>{e.layer||(e.layer=g)})}0===$.length&&e&&($=yield ee(g,c,e),$.length>0&&S.push("POU matched on normalized parcel ID")),0===$.length&&t&&($=yield ee(g,d,t),$.length>0&&S.push("POU matched on water right ID")),0===$.length&&r.geometry&&($=yield te(g,r.geometry,100),$.length>0&&S.push(`POU matched spatially (${$.length} within 100 m)`)),0===$.length&&S.push("No POU found by ID or location")}catch(e){console.warn("[Step 1] Error linking to POU:",e)}}else{$=[r];const e=Z(r,c),t=Z(r,d);if(console.log(`[POU -> POD] Parcel Value: "${e}", Water Right ID: "${t}"`),y)try{const o=(y.fields||[]).map(e=>e.name),i=[];if(e&&c.forEach(t=>{const r=o.find(e=>e.toLowerCase()===t.toLowerCase());if(r){const t=e.replace(/'/g,"''");i.push(`${r} = '${t}'`),i.push(`${r} LIKE '%${t}%'`)}}),t&&d.forEach(e=>{const r=o.find(t=>t.toLowerCase()===e.toLowerCase());if(r){const e=t.replace(/'/g,"''");i.push(`${r} = '${e}'`)}}),i.length>0){const e=y.createQuery();e.where=i.join(" OR "),e.outFields=v(y,[c,d,u,f]),e.returnGeometry=!0,console.log("[Executing POD Query]:",e.where);E=(yield y.queryFeatures(e)).features||[],E.forEach(e=>{e.layer||(e.layer=y)})}0===E.length&&e&&(E=yield ee(y,c,e),E.length>0&&S.push("POD matched on normalized parcel ID")),0===E.length&&t&&(E=yield ee(y,d,t),E.length>0&&S.push("POD matched on water right ID")),0===E.length&&r.geometry&&(E=yield te(y,r.geometry,250),E.length>0&&S.push(`POD matched spatially (${E.length} within 250 m)`)),0===E.length&&S.push("No POD found by ID or location")}catch(e){console.warn("[Step 1] Error linking to POD:",e)}I=E[0]||null}let A=[],k=[];if(I){const e=I.geometry,r=(null===(a=t.config)||void 0===a?void 0:a.podToStreamBufferDistance)||35,o=(null===(h=t.config)||void 0===h?void 0:h.podToDitchBufferDistance)||35,i=Z(I,u),n=Z(I,f),l=D(n),s=l.map(C).filter(e=>!!e);n&&S.push(`POD ditch column: "${n}" -> ${l.length} name(s)`);const c=/\b(ditch|canal|lateral|flume|pipeline|feeder|slough)\b/i.test(i||""),d=l.length>0||c?"name-first":"spatial-first",[y,g]=yield Promise.all([X(m,[[i]],u,e,r,"Stream","name-first"),X(x,[l,s,[i]],p,e,o,"Ditch",d)]);A=y.features,k=g.features,S.push(`Stream: ${y.note}`),S.push(`Ditch: ${g.note}`)}else S.push("No POD resolved, so streams and ditches were not searched");let R=[];if(b){const e=yield re(b,A,k);R=e.features,S.push(`Irrigation Polygons: ${e.note}`)}else S.push("Irrigation Polygons: layer not found in map");const N={streamFeatures:A,podFeatures:E,activePOD:I,ditchFeatures:k,irrigationPolyFeatures:R,pouFeatures:$,activePOU:"POU"===e?r:$[0]||null,selectionType:e};if(j){if(J.current.size>=50){const e=J.current.keys().next().value;e&&J.current.delete(e)}J.current.set(j,{chain:N,notes:[...S]})}T(N),yield Promise.all([K(y,E),K(g,$),K(m,A),K(x,k),K(b,R)]),yield ie(N),_(S),console.log("[Conveyance trace]",S);const M=`${E.length} POD, ${$.length} POU, ${A.length} stream, ${k.length} ditch, ${R.length} irrigation poly`;L(0===A.length||0===$.length||0===E.length?`Partial link - ${M}. See Diagnostics below.`:`Linked: ${M}.`)}),ie=e=>o(this,void 0,void 0,function*(){if(G(),!(null==w?void 0:w.view))return;const t=[],r=[],i=(e,t)=>{const r="function"==typeof e.clone?e.clone():{geometry:e.geometry,attributes:e.attributes?Object.assign({},e.attributes):{}};return r.symbol=t,r};if(e.irrigationPolyFeatures.length>0){const o={type:"simple-fill",color:[230,168,0,.32],style:"solid",outline:{type:"simple-line",color:[210,140,0,1],width:2.5}};e.irrigationPolyFeatures.forEach(e=>{e.geometry&&(t.push(i(e,o)),r.push(e.geometry))})}if(e.pouFeatures.length>0){const o={type:"simple-fill",color:[56,168,0,.35],style:"solid",outline:{type:"simple-line",color:[56,168,0,1],width:2.5}};e.pouFeatures.forEach(e=>{e.geometry&&(t.push(i(e,o)),r.push(e.geometry))})}if(e.streamFeatures.length>0){const o={type:"simple-line",color:[0,195,255,1],width:4.5,style:"solid"};e.streamFeatures.forEach(e=>{e.geometry&&(t.push(i(e,o)),r.push(e.geometry))})}if(e.ditchFeatures.length>0){const o={type:"simple-line",color:[0,255,200,1],width:4,style:"dash"};e.ditchFeatures.forEach(e=>{e.geometry&&(t.push(i(e,o)),r.push(e.geometry))})}if(e.podFeatures.length>0){const o={type:"simple-marker",style:"circle",color:[255,140,0,1],size:15,outline:{type:"simple-line",color:[255,255,255,1],width:2.5}};e.podFeatures.forEach(e=>{e.geometry&&(t.push(i(e,o)),r.push(e.geometry))})}if(t.length>0&&w.view.graphics)try{w.view.graphics.addMany(t),U.current=t}catch(e){console.warn("View graphics highlight error:",e)}try{const{podLayer:t,pouLayer:r,streamLayer:i,ditchLayer:n,irrigationPolyLayer:l}=H(),s=[[t,e.podFeatures],[r,e.pouFeatures],[i,e.streamFeatures],[n,e.ditchFeatures],[l,e.irrigationPolyFeatures]];yield Promise.all(s.map(e=>o(this,[e],void 0,function*([e,t]){if(e&&t.length>0){const r=yield V(e);(null==r?void 0:r.highlight)&&B.current.push(r.highlight(t))}})))}catch(e){console.warn("Native highlight error:",e)}M&&r.length>0&&w.view.goTo(r,{duration:800,padding:50})}),ne=e=>{var t,r,o,i,n,l;if(!e||!(null==w?void 0:w.view))return;const s=(null===(t=e.attributes)||void 0===t?void 0:t.OBJECTID)||(null===(r=e.attributes)||void 0===r?void 0:r.FID)||(null===(o=e.attributes)||void 0===o?void 0:o.fid)||Math.random();R(s),e.geometry&&w.view.goTo(e.geometry,{duration:600,padding:40});const a="point"===(null===(i=e.geometry)||void 0===i?void 0:i.type)?e.geometry:(null===(l=null===(n=e.geometry)||void 0===n?void 0:n.extent)||void 0===l?void 0:l.center)||e.geometry;w.view.popup.open({features:[e],location:a})},le=e=>{e&&(null==w?void 0:w.view)&&w.view.goTo(e,{duration:600,padding:40})};return(0,e.jsxs)("div",{className:"widget-relate-hybrid-filter",style:{height:"100%",display:"flex",flexDirection:"column",backgroundColor:"#fff",fontSize:"12px"},children:[(0,e.jsx)(r.JimuMapViewComponent,{useMapWidgetId:null===(l=t.useMapWidgetIds)||void 0===l?void 0:l[0],onActiveViewChange:e=>E(e)}),(0,e.jsxs)("div",{style:{padding:"10px 14px",borderBottom:"1px solid #e0e0e0",backgroundColor:"#f8f9fa"},children:[(0,e.jsx)("div",{style:{fontWeight:600,fontSize:"13px",color:"#1a1a1a",marginBottom:"2px"},children:"Water Rights Conveyance"}),(0,e.jsx)("div",{style:{fontSize:"11px",color:"#666",marginBottom:"6px"},children:S}),N.length>0&&(0,e.jsxs)("details",{style:{marginBottom:"6px"},children:[(0,e.jsx)("summary",{style:{fontSize:"10px",color:"#888",cursor:"pointer",outline:"none"},children:"Diagnostics"}),(0,e.jsx)("ul",{style:{margin:"4px 0 0",paddingLeft:"16px",fontSize:"10px",color:"#666",lineHeight:1.5},children:N.map((t,r)=>(0,e.jsx)("li",{children:t},r))})]}),(0,e.jsxs)("div",{style:{display:"flex",gap:"8px",alignItems:"center"},children:[(0,e.jsx)("button",{onClick:()=>{var e;G(),Q(),J.current.clear(),(null===(e=null==w?void 0:w.view)||void 0===e?void 0:e.popup)&&w.view.popup.close(),T({streamFeatures:[],podFeatures:[],activePOD:null,ditchFeatures:[],irrigationPolyFeatures:[],pouFeatures:[],activePOU:null,selectionType:null}),R(null),_([]),L("Cleared. Full map restored.")},style:{padding:"4px 10px",fontSize:"11px",backgroundColor:"#fff",border:"1px solid #ccc",borderRadius:"4px",cursor:"pointer",fontWeight:500},children:"Clear All (Show Full Map)"}),(0,e.jsxs)("label",{style:{fontSize:"11px",display:"flex",alignItems:"center",gap:"4px",cursor:"pointer",marginLeft:"auto"},children:[(0,e.jsx)("input",{type:"checkbox",checked:M,onChange:e=>z(e.target.checked)}),"Auto-Zoom"]})]})]}),(0,e.jsxs)("div",{style:{flex:1,overflowY:"auto",padding:"10px 14px"},children:[(0,e.jsxs)("div",{style:{marginBottom:"10px"},children:[(0,e.jsxs)("div",{style:{border:"1px solid #00c3ff",borderLeft:"4px solid #00c3ff",borderRadius:"4px",padding:"8px 10px",marginBottom:"4px",backgroundColor:"#f0fbff"},children:[(0,e.jsxs)("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"2px"},children:[(0,e.jsx)("span",{style:{fontWeight:600,fontSize:"11px",textTransform:"uppercase",letterSpacing:"0.5px",color:"#007b9e"},children:"1. Source Stream"}),A.streamFeatures.length>0&&(0,e.jsx)("button",{onClick:()=>ne(A.streamFeatures[0]),style:{fontSize:"10px",padding:"1px 6px",backgroundColor:"#00c3ff",color:"#fff",border:"none",borderRadius:"2px",cursor:"pointer"},children:"Zoom & Popup"})]}),(0,e.jsx)("div",{style:{fontSize:"12px",color:"#333"},children:A.streamFeatures.length>0?Z(A.streamFeatures[0],u)||"Connected NHDFlowline":"No stream linked"})]}),(0,e.jsx)("div",{style:{textAlign:"center",color:"#bbb",fontSize:"10px",margin:"-2px 0 2px 0"},children:"|"}),(0,e.jsxs)("div",{style:{border:"1px solid #ff9600",borderLeft:"4px solid #ff9600",borderRadius:"4px",padding:"8px 10px",marginBottom:"4px",backgroundColor:"#fffaf0"},children:[(0,e.jsxs)("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"2px"},children:[(0,e.jsx)("span",{style:{fontWeight:600,fontSize:"11px",textTransform:"uppercase",letterSpacing:"0.5px",color:"#b36b00"},children:"2. Point of Diversion (POD)"}),A.activePOD&&(0,e.jsx)("button",{onClick:()=>ne(A.activePOD),style:{fontSize:"10px",padding:"1px 6px",backgroundColor:"#ff9600",color:"#fff",border:"none",borderRadius:"2px",cursor:"pointer"},children:"Zoom & Popup"})]}),(0,e.jsx)("div",{style:{fontSize:"12px",color:"#333"},children:A.activePOD?`Water Right ID: ${Z(A.activePOD,d)||"Selected POD"}`:A.podFeatures.length>0?`${A.podFeatures.length} POD(s) linked`:"No POD selected"}),A.activePOD&&(0,e.jsxs)("div",{style:{fontSize:"11px",color:"#666",marginTop:"2px"},children:["Source: ",Z(A.activePOD,["source_name","SOURCE_NAME"])||"N/A"," | Parcel: ",Z(A.activePOD,c)||"N/A"]})]}),(0,e.jsx)("div",{style:{textAlign:"center",color:"#bbb",fontSize:"10px",margin:"-2px 0 2px 0"},children:"|"}),(0,e.jsxs)("div",{style:{border:"1px solid #00ffc8",borderLeft:"4px solid #00b38c",borderRadius:"4px",padding:"8px 10px",marginBottom:"4px",backgroundColor:"#f0fffb"},children:[(0,e.jsxs)("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"2px"},children:[(0,e.jsx)("span",{style:{fontWeight:600,fontSize:"11px",textTransform:"uppercase",letterSpacing:"0.5px",color:"#008a6c"},children:"3. Irrigation Ditches (WRS)"}),A.ditchFeatures.length>0&&(0,e.jsx)("button",{onClick:()=>ne(A.ditchFeatures[0]),style:{fontSize:"10px",padding:"1px 6px",backgroundColor:"#00b38c",color:"#fff",border:"none",borderRadius:"2px",cursor:"pointer"},children:"Zoom & Popup"})]}),(0,e.jsx)("div",{style:{fontSize:"12px",color:"#333"},children:A.ditchFeatures.length>0?A.ditchFeatures.map(e=>Z(e,p)||"Ditch").filter(Boolean).join(", ")||"Connected Ditch Line":"No nearby ditches"})]}),(0,e.jsx)("div",{style:{textAlign:"center",color:"#bbb",fontSize:"10px",margin:"-2px 0 2px 0"},children:"|"}),(0,e.jsxs)("div",{style:{border:"1px solid #e6a800",borderLeft:"4px solid #d28c00",borderRadius:"4px",padding:"8px 10px",marginBottom:"4px",backgroundColor:"#fffdf2"},children:[(0,e.jsxs)("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"2px"},children:[(0,e.jsx)("span",{style:{fontWeight:600,fontSize:"11px",textTransform:"uppercase",letterSpacing:"0.5px",color:"#9e6800"},children:"4. Irrigation Polygons"}),A.irrigationPolyFeatures.length>0&&(0,e.jsxs)("div",{style:{display:"flex",gap:"4px"},children:[(0,e.jsx)("button",{onClick:()=>ne(A.irrigationPolyFeatures[0]),style:{fontSize:"10px",padding:"1px 6px",backgroundColor:"#d28c00",color:"#fff",border:"none",borderRadius:"2px",cursor:"pointer"},children:"Zoom & Popup"}),A.irrigationPolyFeatures.length>1&&(0,e.jsx)("button",{onClick:()=>le(A.irrigationPolyFeatures.map(e=>e.geometry)),style:{fontSize:"10px",padding:"1px 6px",backgroundColor:"#9e6800",color:"#fff",border:"none",borderRadius:"2px",cursor:"pointer"},children:"Zoom All"})]})]}),(0,e.jsx)("div",{style:{fontSize:"12px",color:"#333"},children:A.irrigationPolyFeatures.length>0?`Matched ${A.irrigationPolyFeatures.length} Irrigation Polygon(s) along stream/ditch`:"No irrigation polygons intersected by stream/ditch"})]}),(0,e.jsx)("div",{style:{textAlign:"center",color:"#bbb",fontSize:"10px",margin:"-2px 0 2px 0"},children:"|"}),(0,e.jsxs)("div",{style:{border:"1px solid #38a800",borderLeft:"4px solid #38a800",borderRadius:"4px",padding:"8px 10px",marginBottom:"4px",backgroundColor:"#f4faf0"},children:[(0,e.jsxs)("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"2px"},children:[(0,e.jsx)("span",{style:{fontWeight:600,fontSize:"11px",textTransform:"uppercase",letterSpacing:"0.5px",color:"#2b8000"},children:"5. Place of Use Parcels"}),A.pouFeatures.length>0&&(0,e.jsx)("button",{onClick:()=>le(A.pouFeatures.map(e=>e.geometry)),style:{fontSize:"10px",padding:"1px 6px",backgroundColor:"#38a800",color:"#fff",border:"none",borderRadius:"2px",cursor:"pointer"},children:"Zoom All"})]}),(0,e.jsx)("div",{style:{fontSize:"12px",color:"#333"},children:A.pouFeatures.length>0?`Matched ${A.pouFeatures.length} Parcel(s) [Parcel ID: ${Z(A.pouFeatures[0],c)||"N/A"}]`:"No matching POU parcels"})]})]}),"POD"===A.selectionType&&A.pouFeatures.length>0&&(0,e.jsxs)("div",{style:{marginTop:"12px",borderTop:"1px solid #e0e0e0",paddingTop:"10px"},children:[(0,e.jsxs)("div",{style:{fontWeight:600,color:"#333",marginBottom:"6px"},children:["Linked Parcels (",A.pouFeatures.length,"):"]}),(0,e.jsx)("div",{style:{display:"flex",flexDirection:"column",gap:"6px"},children:A.pouFeatures.map((t,r)=>{var o,i;const n=(null===(o=t.attributes)||void 0===o?void 0:o.OBJECTID)||(null===(i=t.attributes)||void 0===i?void 0:i.FID)||r,l=k===n;return(0,e.jsxs)("div",{onClick:()=>ne(t),style:{border:l?"2px solid #38a800":"1px solid #ddd",borderRadius:"4px",padding:"8px 10px",backgroundColor:l?"#f4faf0":"#fff",cursor:"pointer",transition:"all 0.15s ease"},children:[(0,e.jsxs)("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center"},children:[(0,e.jsxs)("span",{style:{fontWeight:600,color:"#2b8000"},children:["Parcel #",r+1]}),(0,e.jsx)("span",{style:{fontSize:"10px",color:"#007b9e"},children:"Click for Popup"})]}),(0,e.jsxs)("div",{style:{fontSize:"11px",color:"#444",marginTop:"2px"},children:["Parcel ID: ",Z(t,c)||"N/A"]})]},r)})})]}),"POU"===A.selectionType&&A.podFeatures.length>0&&(0,e.jsxs)("div",{style:{marginTop:"12px",borderTop:"1px solid #e0e0e0",paddingTop:"10px"},children:[(0,e.jsxs)("div",{style:{fontWeight:600,color:"#333",marginBottom:"6px"},children:["Linked Points of Diversion (",A.podFeatures.length,"):"]}),(0,e.jsx)("div",{style:{display:"flex",flexDirection:"column",gap:"6px"},children:A.podFeatures.map((t,r)=>{var o,i;const n=(null===(o=t.attributes)||void 0===o?void 0:o.OBJECTID)||(null===(i=t.attributes)||void 0===i?void 0:i.FID)||r,l=k===n;return(0,e.jsxs)("div",{onClick:()=>ne(t),style:{border:l?"2px solid #ff9600":"1px solid #ddd",borderRadius:"4px",padding:"8px 10px",backgroundColor:l?"#fffaf0":"#fff",cursor:"pointer",transition:"all 0.15s ease"},children:[(0,e.jsxs)("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center"},children:[(0,e.jsxs)("span",{style:{fontWeight:600,color:"#b36b00"},children:["POD #",r+1]}),(0,e.jsx)("span",{style:{fontSize:"10px",color:"#007b9e"},children:"Click for Popup"})]}),(0,e.jsxs)("div",{style:{fontSize:"11px",color:"#444",marginTop:"2px"},children:["Water Right: ",Z(t,d)||"N/A"," | Source: ",Z(t,u)||"N/A"]})]},r)})})]}),A.irrigationPolyFeatures.length>0&&(0,e.jsxs)("div",{style:{marginTop:"12px",borderTop:"1px solid #e0e0e0",paddingTop:"10px"},children:[(0,e.jsxs)("div",{style:{fontWeight:600,color:"#333",marginBottom:"6px"},children:["Linked Irrigation Polygons (",A.irrigationPolyFeatures.length,"):"]}),(0,e.jsx)("div",{style:{display:"flex",flexDirection:"column",gap:"6px"},children:A.irrigationPolyFeatures.map((t,r)=>{var o,i,n,l;const s=(null===(o=t.attributes)||void 0===o?void 0:o.OBJECTID)||(null===(i=t.attributes)||void 0===i?void 0:i.FID)||`irrig_${r}`,a=k===s,c=Z(t,h)||`OBJECTID ${null!==(l=null===(n=t.attributes)||void 0===n?void 0:n.OBJECTID)&&void 0!==l?l:r+1}`;return(0,e.jsxs)("div",{onClick:()=>ne(t),style:{border:a?"2px solid #d28c00":"1px solid #ddd",borderRadius:"4px",padding:"8px 10px",backgroundColor:a?"#fffdf2":"#fff",cursor:"pointer",transition:"all 0.15s ease"},children:[(0,e.jsxs)("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center"},children:[(0,e.jsxs)("span",{style:{fontWeight:600,color:"#9e6800"},children:["Irrigation Polygon #",r+1]}),(0,e.jsx)("span",{style:{fontSize:"10px",color:"#007b9e"},children:"Click for Popup"})]}),(0,e.jsx)("div",{style:{fontSize:"11px",color:"#444",marginTop:"2px"},children:c})]},r)})})]})]})]})}function $(e){n.p=e}})(),l})())}}});
+System.register(["jimu-core/emotion", "jimu-core", "jimu-arcgis"], function (e, t) {
+  var r = {}, o = {}, i = {};
+  return {
+    setters: [
+      function (e) { r.jsx = e.jsx; r.jsxs = e.jsxs; },
+      function (e) { o.React = e.React; },
+      function (e) { i.JimuMapViewComponent = e.JimuMapViewComponent; }
+    ],
+    execute: function () {
+      e((() => {
+        var e = {
+          686(e) { "use strict"; e.exports = i; },
+          244(e) { "use strict"; e.exports = o; },
+          386(e) { "use strict"; e.exports = r; }
+        };
+        var t = {};
+        function n(r) {
+          var o = t[r];
+          if (void 0 !== o) return o.exports;
+          var i = t[r] = { exports: {} };
+          return e[r](i, i.exports, n), i.exports;
+        }
+        n.d = (e, t) => {
+          for (var r in t) n.o(t, r) && !n.o(e, r) && Object.defineProperty(e, r, { enumerable: !0, get: t[r] });
+        };
+        n.o = (e, t) => Object.prototype.hasOwnProperty.call(e, t);
+        n.r = e => {
+          "undefined" != typeof Symbol && Symbol.toStringTag && Object.defineProperty(e, Symbol.toStringTag, { value: "Module" });
+          Object.defineProperty(e, "__esModule", { value: !0 });
+        };
+        n.p = "";
+        var l = {};
+        n.p = window.jimuConfig.baseUrl;
+
+        (() => {
+          "use strict";
+          n.r(l);
+          n.d(l, { __set_webpack_public_path__: () => setPublicPath, default: () => RelateHybridFilterWidget });
+
+          var jsxRuntime = n(386);
+          var jimuCore = n(244);
+          var jimuArcgis = n(686);
+          const { useState, useEffect, useRef } = jimuCore.React;
+
+          // --- Candidate Field Lists ---
+          const PARCEL_FIELDS = ["PARCELID", "PARCEL_ID", "parcelid", "parcel_id", "Parcel_ID", "GEOCODE", "geocode", "PARCEL", "parcel", "PARCEL_NUM", "PARCEL_NO", "TAXID", "PARID"];
+          const WR_ID_FIELDS = ["WR_NUMBER", "wr_number", "WATER_RIGHT_NUMBER", "water_right_number", "wtr_id", "WTR_ID", "wr_id", "WR_ID", "wrkey", "WRKEY", "WR_KEY", "WRGT_ID_SEQ", "WRNUM", "WR_NUM"];
+          const OWNER_FIELDS = ["OWNERS", "owners", "OWNER", "owner", "OWNER_NAME", "owner_name", "OwnerName", "PRIMARY_OWNER", "WR_OWNER", "NAME"];
+          const STREAM_FIELDS = ["gnis_name", "GNIS_NAME", "source_name", "SOURCE_NAME", "STREAM_NAME", "stream_name"];
+          const DITCH_LAYER_FIELDS = ["DITCH_NAME", "ditch_name", "NAME", "name", "CANAL_NAME", "canal_name"];
+          const POD_DITCH_FIELDS = ["DITCH", "ditch", "DITCH_NAME", "ditch_name", "CANAL_NAME", "canal_name", "CONVEYANCE_NAME", "conveyance_name", "DITCHES", "ditches"];
+          const IRRIG_LABEL_FIELDS = ["DITCH_NAME", "ditch_name", "SOURCE_NAME", "source_name", "STREAM_NAME", "stream_name", "NAME", "name", "IRRIG_TYPE", "irrig_type", "TYPE", "type", "ACRES", "acres", "GISAcres", "TOTAL_ACRES"];
+
+          // --- Core Normalization & Geometry Helpers ---
+          const normAlnum = val => val == null ? "" : String(val).trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+          const getAttr = (feat, candidates) => {
+            if (!feat?.attributes) return null;
+            for (const cand of candidates) {
+              for (const key of Object.keys(feat.attributes)) {
+                if (key.toLowerCase() === cand.toLowerCase() && feat.attributes[key] !== null && feat.attributes[key] !== undefined) {
+                  const s = String(feat.attributes[key]).trim();
+                  if (s.length > 0) return s;
+                }
+              }
+            }
+            return null;
+          };
+
+          const findField = (layer, candidates) => {
+            const names = (layer?.fields || []).map(f => f.name);
+            for (const cand of candidates) {
+              const found = names.find(n => n.toLowerCase() === cand.toLowerCase());
+              if (found) return found;
+            }
+            return null;
+          };
+
+          const findAllFields = (layer, candidates) => {
+            const fields = layer?.fields || [];
+            const matched = [];
+            const seen = new Set();
+            for (const cand of candidates) {
+              const f = fields.find(fld => fld.name.toLowerCase() === cand.toLowerCase());
+              if (f && !seen.has(f.name.toLowerCase())) {
+                seen.add(f.name.toLowerCase());
+                matched.push(f);
+              }
+            }
+            return matched;
+          };
+
+          const buildOutFields = (layer, fieldLists) => {
+            const names = (layer?.fields || []).map(f => f.name).filter(Boolean);
+            if (names.length === 0) return ["*"];
+            const out = new Set();
+            const oid = layer?.objectIdField || "OBJECTID";
+            const oidMatch = names.find(n => n.toLowerCase() === oid.toLowerCase());
+            if (oidMatch) out.add(oidMatch);
+            for (const list of fieldLists) {
+              for (const cand of list) {
+                const m = names.find(n => n.toLowerCase() === cand.toLowerCase());
+                if (m) out.add(m);
+              }
+            }
+            return out.size > 0 ? Array.from(out) : ["*"];
+          };
+
+          const pointToPolylineDistMeters = (pt, polyline) => {
+            if (!pt || typeof pt.x !== "number" || typeof pt.y !== "number" || !Array.isArray(polyline?.paths)) return 0;
+            const wkid = pt.spatialReference?.wkid || polyline.spatialReference?.wkid || 0;
+            let sx = 1, sy = 1;
+            if (wkid === 4326 || wkid === 4269 || (Math.abs(pt.x) <= 180 && Math.abs(pt.y) <= 90)) {
+              sy = 110540;
+              sx = 111320 * Math.cos(pt.y * Math.PI / 180);
+            } else if (wkid === 3857 || wkid === 102100 || wkid === 102113) {
+              const lat = 2 * Math.atan(Math.exp(pt.y / 6378137)) - Math.PI / 2;
+              const c = Math.cos(lat);
+              sx = c;
+              sy = c;
+            } else if (wkid === 2256 || wkid === 102700 || wkid === 103094) {
+              sx = 0.3048;
+              sy = 0.3048;
+            }
+            const px = pt.x * sx, py = pt.y * sy;
+            let minSq = Infinity;
+            for (const path of polyline.paths) {
+              if (!Array.isArray(path) || path.length === 0) continue;
+              if (path.length === 1) {
+                const dx = path[0][0] * sx - px, dy = path[0][1] * sy - py;
+                minSq = Math.min(minSq, dx * dx + dy * dy);
+                continue;
+              }
+              for (let idx = 0; idx < path.length - 1; idx++) {
+                const x1 = path[idx][0] * sx, y1 = path[idx][1] * sy;
+                const vx = path[idx + 1][0] * sx - x1, vy = path[idx + 1][1] * sy - y1;
+                const lenSq = vx * vx + vy * vy;
+                let tVal = lenSq > 0 ? ((px - x1) * vx + (py - y1) * vy) / lenSq : 0;
+                if (tVal < 0) tVal = 0; else if (tVal > 1) tVal = 1;
+                const dx = x1 + tVal * vx - px, dy = y1 + tVal * vy - py;
+                const dSq = dx * dx + dy * dy;
+                if (dSq < minSq) minSq = dSq;
+              }
+            }
+            return minSq === Infinity ? 0 : Math.sqrt(minSq);
+          };
+
+          const simplifyPaths = (paths, sr) => {
+            if (!Array.isArray(paths)) return [];
+            const wkid = sr?.wkid || 0;
+            const tolSq = (wkid === 4326 || wkid === 4269) ? 9e-10 : 9;
+            return paths.map(path => {
+              if (!Array.isArray(path) || path.length <= 3) return path;
+              const res = [path[0]];
+              let prev = path[0];
+              for (let idx = 1; idx < path.length - 1; idx++) {
+                const cur = path[idx];
+                const dx = cur[0] - prev[0], dy = cur[1] - prev[1];
+                if (dx * dx + dy * dy >= tolSq) {
+                  res.push(cur);
+                  prev = cur;
+                }
+              }
+              res.push(path[path.length - 1]);
+              return res;
+            });
+          };
+
+          const sqlEsc = val => String(val).replace(/'/g, "''").trim();
+          const sqlLike = (col, val) => `UPPER(${col}) LIKE UPPER('%${sqlEsc(val)}%')`;
+          const sqlEq = (col, val) => `UPPER(${col}) = UPPER('${sqlEsc(val)}')`;
+
+          const parcelVariants = raw => {
+            const norm = normAlnum(raw);
+            const set = new Set();
+            if (raw && String(raw).trim()) set.add(String(raw).trim());
+            if (norm) set.add(norm);
+            if (norm.length === 17) {
+              set.add(`${norm.slice(0, 2)}-${norm.slice(2, 6)}-${norm.slice(6, 8)}-${norm.slice(8, 9)}-${norm.slice(9, 11)}-${norm.slice(11, 13)}-${norm.slice(13, 17)}`);
+            }
+            return Array.from(set);
+          };
+
+          const splitDitchNames = raw => raw ? String(raw).split(/[,;|]/).map(s => s.trim()).filter(s => s.length > 1) : [];
+
+          const stripDitchSuffix = name => {
+            const stripped = name.replace(/\s*\b(DITCHES|DITCH|CANAL|LATERAL|FLUME|PIPELINE)\b\s*$/i, "").trim();
+            return stripped.length > 1 && stripped.toLowerCase() !== name.toLowerCase() ? stripped : null;
+          };
+
+          const safeLoad = async layer => {
+            try {
+              if (layer && typeof layer.load === "function") await layer.load();
+            } catch (_) {}
+          };
+
+          const getOid = (feat, layer) => {
+            const oidField = layer?.objectIdField || "OBJECTID";
+            const attrs = feat?.attributes || {};
+            const val = attrs[oidField] ?? attrs.OBJECTID ?? attrs.FID ?? attrs.fid;
+            return val !== undefined && val !== null && Number.isFinite(Number(val)) ? Number(val) : null;
+          };
+
+          const dedupeFeatures = (features, layer) => {
+            const map = new Map();
+            for (const feat of features || []) {
+              if (!feat) continue;
+              if (layer && !feat.layer) feat.layer = layer;
+              const oid = getOid(feat, layer);
+              const key = oid !== null ? oid : feat;
+              if (!map.has(key)) map.set(key, feat);
+            }
+            return Array.from(map.values());
+          };
+
+          // --- CSV & Batch Input Parsing ---
+          const parseCsvRows = text => {
+            const rows = [];
+            let row = [];
+            let cur = "";
+            let inQuotes = false;
+            for (let idx = 0; idx < text.length; idx++) {
+              const ch = text[idx];
+              if (inQuotes) {
+                if (ch === '"') {
+                  if (text[idx + 1] === '"') {
+                    cur += '"';
+                    idx++;
+                  } else {
+                    inQuotes = false;
+                  }
+                } else {
+                  cur += ch;
+                }
+              } else {
+                if (ch === '"') {
+                  inQuotes = true;
+                } else if (ch === ",") {
+                  row.push(cur.trim());
+                  cur = "";
+                } else if (ch === "\r" || ch === "\n") {
+                  if (ch === "\r" && text[idx + 1] === "\n") idx++;
+                  row.push(cur.trim());
+                  if (row.some(cell => cell.length > 0)) rows.push(row);
+                  row = [];
+                  cur = "";
+                } else {
+                  cur += ch;
+                }
+              }
+            }
+            row.push(cur.trim());
+            if (row.some(cell => cell.length > 0)) rows.push(row);
+            return rows;
+          };
+
+          const extractIdsFromCsv = csvText => {
+            const rows = parseCsvRows(csvText);
+            if (rows.length === 0) return { ids: [], columnUsed: null, duplicatesRemoved: 0 };
+            const headers = rows[0].map(h => h.replace(/^\uFEFF/, "").trim());
+            const headerLower = headers.map(h => h.toLowerCase());
+            const preferred = [
+              "water right number", "wr_number", "wr number", "wrnum",
+              "water right id", "wtr_id", "wr_id", "water right key", "wrkey"
+            ];
+            let colIdx = -1;
+            for (const p of preferred) {
+              const found = headerLower.indexOf(p);
+              if (found !== -1) { colIdx = found; break; }
+            }
+            const hasHeader = colIdx !== -1;
+            if (colIdx === -1) colIdx = 0;
+            const startRow = hasHeader ? 1 : 0;
+            const seen = new Set();
+            const ids = [];
+            let dupes = 0;
+            for (let rIdx = startRow; rIdx < rows.length; rIdx++) {
+              const val = (rows[rIdx][colIdx] || "").trim();
+              if (!val) continue;
+              const norm = val.toUpperCase();
+              if (seen.has(norm)) { dupes++; continue; }
+              seen.add(norm);
+              ids.push(val);
+            }
+            return { ids, columnUsed: hasHeader ? headers[colIdx] : "Column 1", duplicatesRemoved: dupes };
+          };
+
+          const parseIdInput = raw => {
+            if (!raw) return [];
+            const parts = String(raw).split(/[\r\n,;]+/).map(s => s.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
+            const seen = new Set();
+            const out = [];
+            for (const p of parts) {
+              const k = p.toUpperCase();
+              if (!seen.has(k)) { seen.add(k); out.push(p); }
+            }
+            return out;
+          };
+
+          const extractNumericWrId = token => {
+            const trimmed = String(token).trim();
+            if (/^\d+$/.test(trimmed)) return Number(trimmed);
+            // Montana Water Right Number format e.g. "76G 32360 00" or "76G 30005815" or "76G-32360-00"
+            const m = trimmed.match(/^[0-9]{2}[A-Za-z]{1,2}[\s\-]+(\d+)(?:[\s\-]+\d+)?$/);
+            if (m) return Number(m[1]);
+            return null;
+          };
+
+          // --- GeoJSON & CSV Export Helpers ---
+          const webMercatorToWgs84 = (x, y) => {
+            const lon = (x / 20037508.34) * 180;
+            let lat = (y / 20037508.34) * 180;
+            lat = (180 / Math.PI) * (2 * Math.atan(Math.exp((lat * Math.PI) / 180)) - Math.PI / 2);
+            return [lon, lat];
+          };
+
+          const projectCoord = (coord, wkid) => {
+            if (!Array.isArray(coord) || coord.length < 2) return coord;
+            if (wkid === 3857 || wkid === 102100 || wkid === 102113) {
+              const [lon, lat] = webMercatorToWgs84(coord[0], coord[1]);
+              return coord.length > 2 ? [lon, lat, coord[2]] : [lon, lat];
+            }
+            return coord;
+          };
+
+          const ringSignedArea = ring => {
+            let area = 0;
+            for (let idx = 0; idx < ring.length - 1; idx++) {
+              area += (ring[idx + 1][0] - ring[idx][0]) * (ring[idx + 1][1] + ring[idx][1]);
+            }
+            return area / 2;
+          };
+
+          const closeRing = ring => {
+            if (!Array.isArray(ring) || ring.length === 0) return ring;
+            const first = ring[0], last = ring[ring.length - 1];
+            if (first[0] !== last[0] || first[1] !== last[1]) return [...ring, first];
+            return ring;
+          };
+
+          const pointInRing = (pt, ring) => {
+            let inside = false;
+            for (let a = 0, b = ring.length - 1; a < ring.length; b = a++) {
+              const xi = ring[a][0], yi = ring[a][1];
+              const xj = ring[b][0], yj = ring[b][1];
+              const intersect = ((yi > pt[1]) !== (yj > pt[1])) && (pt[0] < ((xj - xi) * (pt[1] - yi)) / (yj - yi) + xi);
+              if (intersect) inside = !inside;
+            }
+            return inside;
+          };
+
+          const esriGeomToGeoJson = geom => {
+            if (!geom) return null;
+            const wkid = geom.spatialReference?.wkid || 0;
+            if (geom.type === "point" || (typeof geom.x === "number" && typeof geom.y === "number")) {
+              const coords = projectCoord(geom.z !== undefined ? [geom.x, geom.y, geom.z] : [geom.x, geom.y], wkid);
+              return { type: "Point", coordinates: coords };
+            }
+            if (geom.type === "multipoint" || Array.isArray(geom.points)) {
+              return { type: "MultiPoint", coordinates: (geom.points || []).map(c => projectCoord(c, wkid)) };
+            }
+            if (geom.type === "polyline" || Array.isArray(geom.paths)) {
+              const paths = (geom.paths || []).map(p => p.map(c => projectCoord(c, wkid))).filter(p => p.length > 0);
+              if (paths.length === 0) return null;
+              return paths.length === 1
+                ? { type: "LineString", coordinates: paths[0] }
+                : { type: "MultiLineString", coordinates: paths };
+            }
+            if (geom.type === "polygon" || Array.isArray(geom.rings)) {
+              const rings = (geom.rings || []).map(rg => closeRing(rg.map(c => projectCoord(c, wkid)))).filter(rg => rg.length >= 4);
+              if (rings.length === 0) return null;
+              // Esri polygons: clockwise (signedArea > 0) = outer ring, counter-clockwise (signedArea < 0) = hole
+              // RFC 7946 GeoJSON: outer ring CCW, hole CW
+              const outers = [];
+              const holes = [];
+              for (const rg of rings) {
+                const area = ringSignedArea(rg);
+                if (area >= 0) {
+                  outers.push([rg.slice().reverse()]);
+                } else {
+                  holes.push(rg.slice().reverse());
+                }
+              }
+              if (outers.length === 0) {
+                // Fallback if all rings had negative area
+                return { type: "Polygon", coordinates: rings };
+              }
+              for (const hole of holes) {
+                const container = outers.find(poly => pointInRing(hole[0], poly[0]));
+                if (container) container.push(hole);
+                else outers.push([hole.slice().reverse()]);
+              }
+              return outers.length === 1
+                ? { type: "Polygon", coordinates: outers[0] }
+                : { type: "MultiPolygon", coordinates: outers };
+            }
+            return null;
+          };
+
+          const featuresToGeoJson = (features, layerName) => ({
+            type: "FeatureCollection",
+            name: layerName,
+            features: (features || []).map(f => ({
+              type: "Feature",
+              properties: f?.attributes ? Object.assign({}, f.attributes) : {},
+              geometry: esriGeomToGeoJson(f?.geometry)
+            }))
+          });
+
+          const featuresToCsv = features => {
+            if (!features || features.length === 0) return "";
+            const keySet = new Set();
+            for (const f of features) {
+              Object.keys(f?.attributes || {}).forEach(k => keySet.add(k));
+            }
+            const keys = Array.from(keySet);
+            const escCell = v => {
+              if (v === null || v === undefined) return "";
+              const s = String(v);
+              return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+            };
+            const lines = [keys.map(escCell).join(",")];
+            for (const f of features) {
+              const attrs = f?.attributes || {};
+              lines.push(keys.map(k => escCell(attrs[k])).join(","));
+            }
+            return lines.join("\r\n");
+          };
+
+          const downloadBlob = (filename, content, mimeType) => {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          };
+
+          const fetchFullFeaturesForExport = async (layer, features) => {
+            if (!layer || !features || features.length === 0) return features || [];
+            const oids = Array.from(new Set(features.map(f => getOid(f, layer)).filter(id => id !== null)));
+            if (oids.length === 0) return features;
+            try {
+              await safeLoad(layer);
+              const collected = [];
+              for (let idx = 0; idx < oids.length; idx += 250) {
+                const chunk = oids.slice(idx, idx + 250);
+                const q = layer.createQuery();
+                q.objectIds = chunk;
+                q.outFields = ["*"];
+                q.returnGeometry = true;
+                q.outSpatialReference = { wkid: 4326 };
+                const res = await layer.queryFeatures(q);
+                if (res?.features?.length) collected.push(...res.features);
+              }
+              return collected.length > 0 ? dedupeFeatures(collected, layer) : features;
+            } catch (err) {
+              console.warn(`[Export] Full re-query failed for ${layer.title}, using cached features:`, err);
+              return features;
+            }
+          };
+
+          // --- Main Widget Component ---
+          function RelateHybridFilterWidget(props) {
+            const [jimuMapView, setJimuMapView] = useState(null);
+            const [loading, setLoading] = useState(false);
+            const [statusMsg, setStatusMsg] = useState("Click a POD point or POU parcel on the map, or use Batch Trace & Export.");
+            const [chain, setChain] = useState({
+              streamFeatures: [],
+              podFeatures: [],
+              activePOD: null,
+              ditchFeatures: [],
+              irrigationPolyFeatures: [],
+              pouFeatures: [],
+              activePOU: null,
+              selectionType: null
+            });
+            const [selectedItemId, setSelectedItemId] = useState(null);
+            const [diagnostics, setDiagnostics] = useState([]);
+            const [autoZoom, setAutoZoom] = useState(props.config?.autoZoom !== false);
+
+            // Batch Trace & Export state
+            const [batchOpen, setBatchOpen] = useState(false);
+            const [batchMode, setBatchMode] = useState("ids"); // "ids" | "owner"
+            const [batchInput, setBatchInput] = useState("");
+            const [ownerInput, setOwnerInput] = useState("ARCO ENVIRONMENTAL REMEDIATION");
+            const [csvSummary, setCsvSummary] = useState("");
+            const [exportPrefix, setExportPrefix] = useState("AERL_WaterRights");
+            const [includeLayers, setIncludeLayers] = useState({
+              pod: true,
+              pou: true,
+              ditch: true,
+              stream: false,
+              irrig: false
+            });
+            const [exporting, setExporting] = useState(false);
+            const [copyMsg, setCopyMsg] = useState("");
+
+            const graphicsRef = useRef([]);
+            const highlightsRef = useRef([]);
+            const layerViewCache = useRef(new Map());
+            const traceCache = useRef(new Map());
+            const filterStateRef = useRef({});
+            const fileInputRef = useRef(null);
+
+            const getLayerView = async layer => {
+              if (!layer || !jimuMapView?.view || typeof jimuMapView.view.whenLayerView !== "function") return null;
+              if (layerViewCache.current.has(layer)) return layerViewCache.current.get(layer);
+              try {
+                const lv = await jimuMapView.view.whenLayerView(layer);
+                if (lv) layerViewCache.current.set(layer, lv);
+                return lv || null;
+              } catch (_) {
+                return null;
+              }
+            };
+
+            useEffect(() => {
+              layerViewCache.current.clear();
+              traceCache.current.clear();
+            }, [jimuMapView]);
+
+            const clearGraphics = () => {
+              if (graphicsRef.current.length > 0 && jimuMapView?.view?.graphics) {
+                try { jimuMapView.view.graphics.removeMany(graphicsRef.current); }
+                catch (_) { try { jimuMapView.view.graphics.removeAll(); } catch (_) {} }
+                graphicsRef.current = [];
+              }
+              if (highlightsRef.current.length > 0) {
+                highlightsRef.current.forEach(h => { try { h.remove(); } catch (_) {} });
+                highlightsRef.current = [];
+              }
+            };
+
+            const resetLayerFilters = () => {
+              Object.values(filterStateRef.current).forEach(({ layer, layerView, useLvFilter, originalExp, originalLvFilter }) => {
+                try {
+                  if (useLvFilter && layerView) layerView.filter = originalLvFilter || null;
+                  else if (layer) layer.definitionExpression = originalExp || null;
+                } catch (err) {
+                  console.warn("Error resetting layer filter:", err);
+                }
+              });
+              filterStateRef.current = {};
+            };
+
+            const discoverLayers = () => {
+              if (!jimuMapView?.view?.map) {
+                return { podLayer: null, pouLayer: null, streamLayer: null, ditchLayer: null, irrigationPolyLayer: null };
+              }
+              const all = jimuMapView.view.map.allLayers.toArray().filter(ly => ly.type === "feature");
+              jimuMapView.view.map.allLayers.forEach(ly => {
+                if (ly?.allSublayers && typeof ly.allSublayers.forEach === "function") {
+                  ly.allSublayers.forEach(sub => {
+                    if (sub && typeof sub.queryFeatures === "function") all.push(sub);
+                  });
+                }
+              });
+              const used = new Set();
+              const pick = (...matchers) => {
+                for (const fn of matchers) {
+                  const found = all.find(ly => !used.has(ly) && fn(ly));
+                  if (found) { used.add(found); return found; }
+                }
+                return null;
+              };
+              const titleMatches = re => ly => !!ly.title && re.test(ly.title);
+              const isPoly = ly => !ly.geometryType || ly.geometryType === "polygon";
+
+              const podLayer = pick(
+                titleMatches(/points of diversion|point of diversion/i),
+                titleMatches(/diversion|\bpod\b/i),
+                ly => ly.geometryType === "point"
+              );
+              const pouLayer = pick(
+                titleMatches(/places of use parcels|places of use|place of use/i),
+                titleMatches(/\bpou\b/i)
+              );
+              const ditchLayer = pick(
+                titleMatches(/wr - wrs ditches|wrs ditches/i),
+                ly => (!ly.geometryType || ly.geometryType === "polyline") && titleMatches(/ditch|ditches|canal|canals|lateral/i)(ly)
+              );
+              const streamLayer = pick(
+                titleMatches(/montana hydrography nhdflowline|nhdflowline/i),
+                ly => (!ly.geometryType || ly.geometryType === "polyline") && titleMatches(/hydrography|stream|streams|river|rivers|flowline|creek/i)(ly)
+              );
+              const irrigationPolyLayer = pick(
+                titleMatches(/montana statewide irrigation dataset|statewide irrigation dataset/i),
+                ly => isPoly(ly) && titleMatches(/wr\s*-\s*wrs.*irrigat|wrs.*irrigat|irrigation\s*polygons?|irrigated\s*lands?|irrigated\s*polygons?|irrigated\s*areas?|wrs.*polygons?/i)(ly),
+                ly => isPoly(ly) && titleMatches(/irrigat|\bwrs\b/i)(ly),
+                ly => ly.geometryType === "polygon" && !!ly.title && !/places of use|\bpou\b|district|county|boundary|section|township|cadastral|parcel/i.test(ly.title)
+              );
+
+              return { podLayer, pouLayer, streamLayer, ditchLayer, irrigationPolyLayer };
+            };
+
+            const hydrateFeature = async (layer, graphic, kind) => {
+              try {
+                const hasId = !!(getAttr(graphic, PARCEL_FIELDS) || getAttr(graphic, WR_ID_FIELDS));
+                const hasStream = kind === "POU" || !!getAttr(graphic, STREAM_FIELDS);
+                if (graphic?.geometry && hasId && hasStream) {
+                  if (!graphic.layer) graphic.layer = layer;
+                  return graphic;
+                }
+                const oid = getOid(graphic, layer);
+                if (oid !== null) {
+                  await safeLoad(layer);
+                  const q = layer.createQuery();
+                  q.objectIds = [oid];
+                  q.outFields = buildOutFields(layer, [PARCEL_FIELDS, WR_ID_FIELDS, STREAM_FIELDS, POD_DITCH_FIELDS]);
+                  q.returnGeometry = true;
+                  const res = await layer.queryFeatures(q);
+                  if (res.features?.length > 0) {
+                    if (!res.features[0].layer) res.features[0].layer = layer;
+                    return res.features[0];
+                  }
+                }
+              } catch (err) {
+                console.warn("Full feature query failed:", err);
+              }
+              return graphic;
+            };
+
+            const applyLayerFilter = async (layer, features) => {
+              if (!layer) return;
+              if (!filterStateRef.current[layer.id]) {
+                const lv = await getLayerView(layer);
+                const useLv = !!(lv && "filter" in lv);
+                filterStateRef.current[layer.id] = {
+                  layer,
+                  layerView: lv,
+                  useLvFilter: useLv,
+                  originalExp: layer.definitionExpression || null,
+                  originalLvFilter: (useLv && lv.filter) || null,
+                  appliedIds: []
+                };
+              }
+              const st = filterStateRef.current[layer.id];
+              const oidField = layer.objectIdField || "OBJECTID";
+              const safeOid = /^[A-Za-z0-9_]+$/.test(oidField) ? oidField : "OBJECTID";
+              const ids = (features || []).map(f => Number(f?.attributes?.[oidField])).filter(Number.isFinite);
+              const merged = Array.from(new Set([...st.appliedIds, ...ids]));
+              st.appliedIds = merged;
+              const maxIds = st.useLvFilter ? 5000 : 900;
+              if (merged.length > maxIds) {
+                console.warn(`[Filter] ${merged.length} ids for "${layer.title}" exceeds ${maxIds}; leaving layer unfiltered.`);
+                delete filterStateRef.current[layer.id];
+                return;
+              }
+              const where = merged.length > 0 ? `${safeOid} IN (${merged.join(",")})` : "1=0";
+              if (st.useLvFilter && st.layerView) {
+                const origWhere = st.originalLvFilter?.where;
+                st.layerView.filter = { where: origWhere && where !== "1=0" ? `(${origWhere}) AND (${where})` : where };
+              } else {
+                const origExp = st.originalExp;
+                layer.definitionExpression = where === "1=0" ? "1=0" : (origExp ? `(${origExp}) AND (${where})` : where);
+              }
+            };
+
+            const queryWaterway = async (layer, nameGroups, candidateFields, podGeom, bufDist, label, strategy) => {
+              if (!layer) return { features: [], note: `${label} layer not found in this map` };
+              await safeLoad(layer);
+              const nameField = findField(layer, candidateFields);
+              const oidField = layer.objectIdField || "OBJECTID";
+              const outFields = buildOutFields(layer, [candidateFields]);
+              const notes = [];
+              const cleanGroups = nameGroups
+                .map(grp => Array.from(new Set(grp.filter(v => !!v && String(v).trim().length > 1))))
+                .filter(grp => grp.length > 0);
+
+              const byName = async () => {
+                if (cleanGroups.length === 0) { notes.push("POD carries no usable name"); return []; }
+                if (!nameField) { notes.push(`no name field on layer (looked for ${candidateFields.slice(0, 4).join(", ")})`); return []; }
+                for (const grp of cleanGroups) {
+                  try {
+                    const q = layer.createQuery();
+                    q.where = grp.map(val => sqlLike(nameField, val)).join(" OR ");
+                    if (podGeom) {
+                      q.geometry = podGeom;
+                      q.distance = 5000;
+                      q.units = "meters";
+                      q.spatialRelationship = "intersects";
+                    }
+                    q.outFields = outFields;
+                    q.returnGeometry = true;
+                    q.num = 500;
+                    const res = await layer.queryFeatures(q);
+                    if (res.features?.length) {
+                      const dedup = dedupeFeatures(res.features, layer);
+                      notes.push(`${nameField} ~ ${grp.map(v => `"${v}"`).join(" | ")} => ${dedup.length} feature(s)`);
+                      return dedup;
+                    }
+                  } catch (err) {
+                    notes.push(`name query failed (${err?.message || err})`);
+                    console.warn(`[${label}] name query failed:`, err);
+                    return [];
+                  }
+                  notes.push(`name ${grp.map(v => `"${v}"`).join(" / ")} matched nothing within 5 km`);
+                }
+                return [];
+              };
+
+              const bySpatial = async () => {
+                if (!podGeom) { notes.push("POD has no geometry to search from"); return []; }
+                const radii = Array.from(new Set([bufDist, 4 * bufDist, 10 * bufDist, 1000])).filter(v => v > 0).sort((a, b) => a - b);
+                const maxR = radii[radii.length - 1];
+                try {
+                  const q = layer.createQuery();
+                  q.geometry = podGeom;
+                  q.distance = maxR;
+                  q.units = "meters";
+                  q.spatialRelationship = "intersects";
+                  q.outFields = outFields;
+                  q.returnGeometry = true;
+                  q.num = 60;
+                  const feats = (await layer.queryFeatures(q)).features || [];
+                  if (feats.length === 0) { notes.push(`nothing within ${maxR} m of the POD`); return []; }
+                  feats.forEach(f => { if (!f.layer) f.layer = layer; });
+                  if (podGeom.type === "point" || typeof podGeom.x === "number") {
+                    const withDist = feats.map(f => ({ feature: f, dist: pointToPolylineDistMeters(podGeom, f.geometry) }));
+                    for (const rad of radii) {
+                      const hits = withDist.filter(item => item.dist <= rad).map(item => item.feature);
+                      if (hits.length > 0) { notes.push(`matched within ${rad} m (${hits.length})`); return hits; }
+                    }
+                  }
+                  notes.push(`matched within ${maxR} m (${feats.length})`);
+                  return feats;
+                } catch (err) {
+                  notes.push(`${maxR} m search failed (${err?.message || err})`);
+                  console.warn(`[${label}] spatial search failed:`, err);
+                  return [];
+                }
+              };
+
+              const order = strategy === "name-first" ? [byName, bySpatial] : [bySpatial, byName];
+              for (const fn of order) {
+                const hits = await fn();
+                if (hits.length > 0) return { features: hits, note: notes.join("; ") };
+              }
+              return { features: [], note: notes.join("; ") };
+            };
+
+            const queryByNormalizedId = async (layer, candidateFields, val) => {
+              await safeLoad(layer);
+              const fld = findField(layer, candidateFields);
+              if (!fld || !val) return [];
+              const variants = parcelVariants(val);
+              if (variants.length === 0) return [];
+              try {
+                const q = layer.createQuery();
+                q.where = variants.map(v => sqlEq(fld, v)).join(" OR ");
+                q.outFields = buildOutFields(layer, [PARCEL_FIELDS, WR_ID_FIELDS, STREAM_FIELDS, POD_DITCH_FIELDS]);
+                q.returnGeometry = true;
+                q.num = 500;
+                const feats = (await layer.queryFeatures(q)).features || [];
+                feats.forEach(f => { if (!f.layer) f.layer = layer; });
+                const targetNorm = normAlnum(val);
+                const exact = feats.filter(f => normAlnum(getAttr(f, candidateFields)) === targetNorm);
+                return exact.length > 0 ? exact : feats;
+              } catch (err) {
+                console.warn("[ID match] failed:", err);
+                return [];
+              }
+            };
+
+            const querySpatialFallback = async (layer, geom, dist) => {
+              if (!layer || !geom) return [];
+              try {
+                const q = layer.createQuery();
+                q.geometry = geom;
+                q.distance = dist;
+                q.units = "meters";
+                q.spatialRelationship = "intersects";
+                q.outFields = buildOutFields(layer, [PARCEL_FIELDS, WR_ID_FIELDS, STREAM_FIELDS, POD_DITCH_FIELDS]);
+                q.returnGeometry = true;
+                q.num = 50;
+                const feats = (await layer.queryFeatures(q)).features || [];
+                feats.forEach(f => { if (!f.layer) f.layer = layer; });
+                return feats;
+              } catch (err) {
+                console.warn("[Spatial match] failed:", err);
+                return [];
+              }
+            };
+
+            const queryIrrigationPolys = async (layer, streams, ditches) => {
+              if (!layer) return { features: [], note: "Irrigation polygon layer not found in this map" };
+              if (streams.length === 0 && ditches.length === 0) return { features: [], note: "no linked stream or ditch to intersect against" };
+              await safeLoad(layer);
+              const oidField = layer.objectIdField || "OBJECTID";
+              const outFields = buildOutFields(layer, [IRRIG_LABEL_FIELDS]);
+              const foundMap = new Map();
+              const notes = [];
+              const byWkid = new Map();
+              for (const feat of [...streams, ...ditches]) {
+                const geom = feat?.geometry;
+                if (geom && Array.isArray(geom.paths) && geom.paths.length > 0) {
+                  const key = String(geom.spatialReference?.wkid || "default");
+                  if (!byWkid.has(key)) byWkid.set(key, []);
+                  byWkid.get(key).push(geom);
+                }
+              }
+              const mergedGeoms = [];
+              byWkid.forEach(geoms => {
+                for (let idx = 0; idx < geoms.length; idx += 60) {
+                  const slice = geoms.slice(idx, idx + 60);
+                  const sr = slice[0].spatialReference;
+                  const combined = typeof slice[0].clone === "function" ? slice[0].clone() : { type: "polyline", paths: [], spatialReference: sr };
+                  const allPaths = [];
+                  slice.forEach(g => { if (Array.isArray(g.paths)) g.paths.forEach(p => allPaths.push(p)); });
+                  combined.paths = simplifyPaths(allPaths, sr);
+                  mergedGeoms.push(combined);
+                }
+              });
+              if (mergedGeoms.length === 0) return { features: [], note: "waterways carried no valid polyline geometry" };
+              await Promise.all(mergedGeoms.map(async geom => {
+                try {
+                  const q = layer.createQuery();
+                  q.geometry = geom;
+                  q.spatialRelationship = "intersects";
+                  q.outFields = outFields;
+                  q.returnGeometry = true;
+                  q.num = 500;
+                  const res = await layer.queryFeatures(q);
+                  (res.features || []).forEach(f => {
+                    if (!f.layer) f.layer = layer;
+                    const id = f.attributes?.[oidField] ?? f;
+                    if (!foundMap.has(id)) foundMap.set(id, f);
+                  });
+                } catch (err) {
+                  notes.push(`intersect query failed (${err?.message || err})`);
+                  console.warn("[Irrigation Polys] intersect query failed:", err);
+                }
+              }));
+              if (foundMap.size > 0) notes.push(`matched ${foundMap.size} polygon(s) along linked stream/ditch`);
+              else if (notes.length === 0) notes.push("no irrigation polygons intersected by linked stream or ditch");
+              return { features: Array.from(foundMap.values()), note: notes.join("; ") };
+            };
+
+            const highlightChain = async nextChain => {
+              clearGraphics();
+              if (!jimuMapView?.view) return;
+              const graphics = [];
+              const geoms = [];
+              const makeGraphic = (feat, sym) => {
+                const clone = typeof feat.clone === "function"
+                  ? feat.clone()
+                  : { geometry: feat.geometry, attributes: feat.attributes ? Object.assign({}, feat.attributes) : {} };
+                clone.symbol = sym;
+                return clone;
+              };
+
+              if (nextChain.irrigationPolyFeatures.length > 0) {
+                const sym = { type: "simple-fill", color: [230, 168, 0, 0.32], style: "solid", outline: { type: "simple-line", color: [210, 140, 0, 1], width: 2.5 } };
+                nextChain.irrigationPolyFeatures.forEach(f => { if (f.geometry) { graphics.push(makeGraphic(f, sym)); geoms.push(f.geometry); } });
+              }
+              if (nextChain.pouFeatures.length > 0) {
+                const sym = { type: "simple-fill", color: [56, 168, 0, 0.35], style: "solid", outline: { type: "simple-line", color: [56, 168, 0, 1], width: 2.5 } };
+                nextChain.pouFeatures.forEach(f => { if (f.geometry) { graphics.push(makeGraphic(f, sym)); geoms.push(f.geometry); } });
+              }
+              if (nextChain.streamFeatures.length > 0) {
+                const sym = { type: "simple-line", color: [0, 195, 255, 1], width: 4.5, style: "solid" };
+                nextChain.streamFeatures.forEach(f => { if (f.geometry) { graphics.push(makeGraphic(f, sym)); geoms.push(f.geometry); } });
+              }
+              if (nextChain.ditchFeatures.length > 0) {
+                const sym = { type: "simple-line", color: [0, 255, 200, 1], width: 4, style: "dash" };
+                nextChain.ditchFeatures.forEach(f => { if (f.geometry) { graphics.push(makeGraphic(f, sym)); geoms.push(f.geometry); } });
+              }
+              if (nextChain.podFeatures.length > 0) {
+                const sym = { type: "simple-marker", style: "circle", color: [255, 140, 0, 1], size: 15, outline: { type: "simple-line", color: [255, 255, 255, 1], width: 2.5 } };
+                nextChain.podFeatures.forEach(f => { if (f.geometry) { graphics.push(makeGraphic(f, sym)); geoms.push(f.geometry); } });
+              }
+
+              if (graphics.length > 0 && jimuMapView.view.graphics) {
+                try {
+                  jimuMapView.view.graphics.addMany(graphics);
+                  graphicsRef.current = graphics;
+                } catch (err) {
+                  console.warn("View graphics highlight error:", err);
+                }
+              }
+              try {
+                const { podLayer, pouLayer, streamLayer, ditchLayer, irrigationPolyLayer } = discoverLayers();
+                const pairs = [
+                  [podLayer, nextChain.podFeatures],
+                  [pouLayer, nextChain.pouFeatures],
+                  [streamLayer, nextChain.streamFeatures],
+                  [ditchLayer, nextChain.ditchFeatures],
+                  [irrigationPolyLayer, nextChain.irrigationPolyFeatures]
+                ];
+                await Promise.all(pairs.map(async ([ly, feats]) => {
+                  if (ly && feats.length > 0) {
+                    const lv = await getLayerView(ly);
+                    if (lv?.highlight) highlightsRef.current.push(lv.highlight(feats));
+                  }
+                }));
+              } catch (err) {
+                console.warn("Native highlight error:", err);
+              }
+              if (autoZoom && geoms.length > 0) {
+                try { await jimuMapView.view.goTo(geoms, { duration: 800, padding: 50 }); } catch (_) {}
+              }
+            };
+
+            // --- Single-Click Trace (Original Behavior Preserved) ---
+            const runSingleTrace = async (kind, feat) => {
+              resetLayerFilters();
+              const { podLayer, pouLayer, streamLayer, ditchLayer, irrigationPolyLayer } = discoverLayers();
+              const srcLayer = kind === "POD" ? podLayer : pouLayer;
+              if (feat && !feat.layer && srcLayer) feat.layer = srcLayer;
+
+              const oid = getOid(feat, srcLayer);
+              const cacheKey = oid !== null ? `${kind}:${oid}` : null;
+              if (cacheKey && traceCache.current.has(cacheKey)) {
+                const cached = traceCache.current.get(cacheKey);
+                const ch = cached.chain;
+                setChain(ch);
+                await Promise.all([
+                  applyLayerFilter(podLayer, ch.podFeatures),
+                  applyLayerFilter(pouLayer, ch.pouFeatures),
+                  applyLayerFilter(streamLayer, ch.streamFeatures),
+                  applyLayerFilter(ditchLayer, ch.ditchFeatures),
+                  applyLayerFilter(irrigationPolyLayer, ch.irrigationPolyFeatures)
+                ]);
+                await highlightChain(ch);
+                setDiagnostics([...cached.notes, "Served from session trace cache (0 network queries)"]);
+                const summary = `${ch.podFeatures.length} POD, ${ch.pouFeatures.length} POU, ${ch.streamFeatures.length} stream, ${ch.ditchFeatures.length} ditch, ${ch.irrigationPolyFeatures.length} irrigation poly`;
+                setStatusMsg(ch.streamFeatures.length === 0 || ch.pouFeatures.length === 0 || ch.podFeatures.length === 0
+                  ? `Partial link - ${summary}. See Diagnostics below.`
+                  : `Linked: ${summary}.`);
+                return;
+              }
+
+              let podFeatures = [], pouFeatures = [], activePOD = null;
+              const notes = [];
+              notes.push(`Layers - POD: ${podLayer?.title || "NOT FOUND"} | POU: ${pouLayer?.title || "NOT FOUND"} | Stream: ${streamLayer?.title || "NOT FOUND"} | Ditch: ${ditchLayer?.title || "NOT FOUND"} | Irrigation Polys: ${irrigationPolyLayer?.title || "NOT FOUND"}`);
+              await Promise.all([podLayer, pouLayer, streamLayer, ditchLayer, irrigationPolyLayer].map(safeLoad));
+
+              if (kind === "POD") {
+                activePOD = feat;
+                podFeatures = [feat];
+                const parcelVal = getAttr(feat, PARCEL_FIELDS);
+                const wrVal = getAttr(feat, WR_ID_FIELDS);
+                if (pouLayer) {
+                  try {
+                    const fldNames = (pouLayer.fields || []).map(f => f.name);
+                    const clauses = [];
+                    if (parcelVal) {
+                      PARCEL_FIELDS.forEach(cand => {
+                        const m = fldNames.find(n => n.toLowerCase() === cand.toLowerCase());
+                        if (m) {
+                          const esc = sqlEsc(parcelVal);
+                          clauses.push(`${m} = '${esc}'`, `${m} LIKE '%${esc}%'`);
+                        }
+                      });
+                    }
+                    if (wrVal) {
+                      WR_ID_FIELDS.forEach(cand => {
+                        const m = fldNames.find(n => n.toLowerCase() === cand.toLowerCase());
+                        if (m) clauses.push(`${m} = '${sqlEsc(wrVal)}'`);
+                      });
+                    }
+                    if (clauses.length > 0) {
+                      const q = pouLayer.createQuery();
+                      q.where = clauses.join(" OR ");
+                      q.outFields = buildOutFields(pouLayer, [PARCEL_FIELDS, WR_ID_FIELDS]);
+                      q.returnGeometry = true;
+                      pouFeatures = (await pouLayer.queryFeatures(q)).features || [];
+                      pouFeatures.forEach(f => { if (!f.layer) f.layer = pouLayer; });
+                    }
+                    if (pouFeatures.length === 0 && parcelVal) {
+                      pouFeatures = await queryByNormalizedId(pouLayer, PARCEL_FIELDS, parcelVal);
+                      if (pouFeatures.length > 0) notes.push("POU matched on normalized parcel ID");
+                    }
+                    if (pouFeatures.length === 0 && wrVal) {
+                      pouFeatures = await queryByNormalizedId(pouLayer, WR_ID_FIELDS, wrVal);
+                      if (pouFeatures.length > 0) notes.push("POU matched on water right ID");
+                    }
+                    if (pouFeatures.length === 0 && feat.geometry) {
+                      pouFeatures = await querySpatialFallback(pouLayer, feat.geometry, 100);
+                      if (pouFeatures.length > 0) notes.push(`POU matched spatially (${pouFeatures.length} within 100 m)`);
+                    }
+                    if (pouFeatures.length === 0) notes.push("No POU found by ID or location");
+                  } catch (err) {
+                    console.warn("[Step 1] Error linking to POU:", err);
+                  }
+                }
+              } else {
+                pouFeatures = [feat];
+                const parcelVal = getAttr(feat, PARCEL_FIELDS);
+                const wrVal = getAttr(feat, WR_ID_FIELDS);
+                if (podLayer) {
+                  try {
+                    const fldNames = (podLayer.fields || []).map(f => f.name);
+                    const clauses = [];
+                    if (parcelVal) {
+                      PARCEL_FIELDS.forEach(cand => {
+                        const m = fldNames.find(n => n.toLowerCase() === cand.toLowerCase());
+                        if (m) {
+                          const esc = sqlEsc(parcelVal);
+                          clauses.push(`${m} = '${esc}'`, `${m} LIKE '%${esc}%'`);
+                        }
+                      });
+                    }
+                    if (wrVal) {
+                      WR_ID_FIELDS.forEach(cand => {
+                        const m = fldNames.find(n => n.toLowerCase() === cand.toLowerCase());
+                        if (m) clauses.push(`${m} = '${sqlEsc(wrVal)}'`);
+                      });
+                    }
+                    if (clauses.length > 0) {
+                      const q = podLayer.createQuery();
+                      q.where = clauses.join(" OR ");
+                      q.outFields = buildOutFields(podLayer, [PARCEL_FIELDS, WR_ID_FIELDS, STREAM_FIELDS, POD_DITCH_FIELDS]);
+                      q.returnGeometry = true;
+                      podFeatures = (await podLayer.queryFeatures(q)).features || [];
+                      podFeatures.forEach(f => { if (!f.layer) f.layer = podLayer; });
+                    }
+                    if (podFeatures.length === 0 && parcelVal) {
+                      podFeatures = await queryByNormalizedId(podLayer, PARCEL_FIELDS, parcelVal);
+                      if (podFeatures.length > 0) notes.push("POD matched on normalized parcel ID");
+                    }
+                    if (podFeatures.length === 0 && wrVal) {
+                      podFeatures = await queryByNormalizedId(podLayer, WR_ID_FIELDS, wrVal);
+                      if (podFeatures.length > 0) notes.push("POD matched on water right ID");
+                    }
+                    if (podFeatures.length === 0 && feat.geometry) {
+                      podFeatures = await querySpatialFallback(podLayer, feat.geometry, 250);
+                      if (podFeatures.length > 0) notes.push(`POD matched spatially (${podFeatures.length} within 250 m)`);
+                    }
+                    if (podFeatures.length === 0) notes.push("No POD found by ID or location");
+                  } catch (err) {
+                    console.warn("[Step 1] Error linking to POD:", err);
+                  }
+                }
+                activePOD = podFeatures[0] || null;
+              }
+
+              let streamFeatures = [], ditchFeatures = [];
+              if (activePOD) {
+                const podGeom = activePOD.geometry;
+                const sBuf = props.config?.podToStreamBufferDistance || 35;
+                const dBuf = props.config?.podToDitchBufferDistance || 35;
+                const srcName = getAttr(activePOD, STREAM_FIELDS);
+                const ditchCol = getAttr(activePOD, POD_DITCH_FIELDS);
+                const ditchNames = splitDitchNames(ditchCol);
+                const strippedDitches = ditchNames.map(stripDitchSuffix).filter(Boolean);
+                if (ditchCol) notes.push(`POD ditch column: "${ditchCol}" -> ${ditchNames.length} name(s)`);
+                const isConveyanceSrc = /\b(ditch|canal|lateral|flume|pipeline|feeder|slough)\b/i.test(srcName || "");
+                const ditchStrategy = ditchNames.length > 0 || isConveyanceSrc ? "name-first" : "spatial-first";
+                const [sRes, dRes] = await Promise.all([
+                  queryWaterway(streamLayer, [[srcName]], STREAM_FIELDS, podGeom, sBuf, "Stream", "name-first"),
+                  queryWaterway(ditchLayer, [ditchNames, strippedDitches, [srcName]], DITCH_LAYER_FIELDS, podGeom, dBuf, "Ditch", ditchStrategy)
+                ]);
+                streamFeatures = sRes.features;
+                ditchFeatures = dRes.features;
+                notes.push(`Stream: ${sRes.note}`);
+                notes.push(`Ditch: ${dRes.note}`);
+              } else {
+                notes.push("No POD resolved, so streams and ditches were not searched");
+              }
+
+              let irrigationPolyFeatures = [];
+              if (irrigationPolyLayer) {
+                const irRes = await queryIrrigationPolys(irrigationPolyLayer, streamFeatures, ditchFeatures);
+                irrigationPolyFeatures = irRes.features;
+                notes.push(`Irrigation Polygons: ${irRes.note}`);
+              } else {
+                notes.push("Irrigation Polygons: layer not found in map");
+              }
+
+              const nextChain = {
+                streamFeatures,
+                podFeatures,
+                activePOD,
+                ditchFeatures,
+                irrigationPolyFeatures,
+                pouFeatures,
+                activePOU: kind === "POU" ? feat : (pouFeatures[0] || null),
+                selectionType: kind
+              };
+
+              if (cacheKey) {
+                if (traceCache.current.size >= 50) {
+                  const firstKey = traceCache.current.keys().next().value;
+                  if (firstKey) traceCache.current.delete(firstKey);
+                }
+                traceCache.current.set(cacheKey, { chain: nextChain, notes: [...notes] });
+              }
+
+              setChain(nextChain);
+              await Promise.all([
+                applyLayerFilter(podLayer, podFeatures),
+                applyLayerFilter(pouLayer, pouFeatures),
+                applyLayerFilter(streamLayer, streamFeatures),
+                applyLayerFilter(ditchLayer, ditchFeatures),
+                applyLayerFilter(irrigationPolyLayer, irrigationPolyFeatures)
+              ]);
+              await highlightChain(nextChain);
+              setDiagnostics(notes);
+              const summary = `${podFeatures.length} POD, ${pouFeatures.length} POU, ${streamFeatures.length} stream, ${ditchFeatures.length} ditch, ${irrigationPolyFeatures.length} irrigation poly`;
+              setStatusMsg(streamFeatures.length === 0 || pouFeatures.length === 0 || podFeatures.length === 0
+                ? `Partial link - ${summary}. See Diagnostics below.`
+                : `Linked: ${summary}.`);
+            };
+
+            // --- Batch Trace Across Multiple Water Rights / Owner ---
+            const runBatchTrace = async () => {
+              if (!jimuMapView?.view) {
+                setStatusMsg("Map view is not ready yet.");
+                return;
+              }
+              setLoading(true);
+              setCopyMsg("");
+              resetLayerFilters();
+              clearGraphics();
+
+              try {
+                const { podLayer, pouLayer, streamLayer, ditchLayer, irrigationPolyLayer } = discoverLayers();
+                await Promise.all([podLayer, pouLayer, streamLayer, ditchLayer, irrigationPolyLayer].map(safeLoad));
+                const notes = [];
+                notes.push(`Batch Layers - POD: ${podLayer?.title || "NOT FOUND"} | POU: ${pouLayer?.title || "NOT FOUND"} | Ditch: ${ditchLayer?.title || "NOT FOUND"} | Stream: ${streamLayer?.title || "NOT FOUND"} | Irrigation: ${irrigationPolyLayer?.title || "NOT FOUND"}`);
+
+                if (!podLayer) {
+                  setStatusMsg("POD layer not found in this map.");
+                  setDiagnostics(notes);
+                  return;
+                }
+
+                // 1. Query matching PODs
+                let podFeatures = [];
+                const podOutFields = buildOutFields(podLayer, [PARCEL_FIELDS, WR_ID_FIELDS, OWNER_FIELDS, STREAM_FIELDS, POD_DITCH_FIELDS]);
+
+                if (batchMode === "owner") {
+                  const term = (ownerInput || "").trim();
+                  if (!term) { setStatusMsg("Enter an owner name to search."); return; }
+                  setStatusMsg(`Searching PODs for owner "${term}"...`);
+                  const ownerFlds = findAllFields(podLayer, OWNER_FIELDS);
+                  if (ownerFlds.length === 0) {
+                    notes.push(`No owner field found on POD layer (available: ${(podLayer.fields || []).map(f => f.name).slice(0, 12).join(", ")})`);
+                    setStatusMsg("No owner field found on POD layer. Try Water Right IDs / CSV mode.");
+                    setDiagnostics(notes);
+                    return;
+                  }
+                  const where = ownerFlds.map(f => sqlLike(f.name, term)).join(" OR ");
+                  notes.push(`POD Owner query: ${where}`);
+                  const q = podLayer.createQuery();
+                  q.where = where;
+                  q.outFields = podOutFields;
+                  q.returnGeometry = true;
+                  q.num = 2000;
+                  podFeatures = dedupeFeatures((await podLayer.queryFeatures(q)).features || [], podLayer);
+                } else {
+                  const tokens = parseIdInput(batchInput);
+                  if (tokens.length === 0) {
+                    setStatusMsg("Paste Water Right Numbers/IDs or load a CSV first.");
+                    return;
+                  }
+                  setStatusMsg(`Searching PODs for ${tokens.length} water right(s)...`);
+                  const wrFlds = findAllFields(podLayer, WR_ID_FIELDS);
+                  if (wrFlds.length === 0) {
+                    notes.push("No Water Right ID/Number field found on POD layer.");
+                    setStatusMsg("No Water Right ID field found on POD layer.");
+                    setDiagnostics(notes);
+                    return;
+                  }
+                  const numericIds = Array.from(new Set(tokens.map(extractNumericWrId).filter(v => v !== null)));
+                  const stringTokens = Array.from(new Set([
+                    ...tokens,
+                    ...numericIds.map(String)
+                  ]));
+                  const isNumericField = fld => /int|double|single|float|oid|number/i.test(String(fld.type || ""));
+
+                  const allPods = [];
+                  for (let idx = 0; idx < stringTokens.length; idx += 50) {
+                    const strChunk = stringTokens.slice(idx, idx + 50);
+                    const numChunk = Array.from(new Set(strChunk.map(extractNumericWrId).filter(v => v !== null)));
+                    const clauses = [];
+                    for (const fld of wrFlds) {
+                      if (isNumericField(fld)) {
+                        if (numChunk.length > 0) clauses.push(`${fld.name} IN (${numChunk.join(",")})`);
+                      } else {
+                        const list = strChunk.map(s => `'${sqlEsc(s).toUpperCase()}'`).join(",");
+                        clauses.push(`UPPER(${fld.name}) IN (${list})`);
+                      }
+                    }
+                    if (clauses.length === 0) continue;
+                    const q = podLayer.createQuery();
+                    q.where = clauses.join(" OR ");
+                    q.outFields = podOutFields;
+                    q.returnGeometry = true;
+                    q.num = 2000;
+                    const res = await podLayer.queryFeatures(q);
+                    if (res.features?.length) allPods.push(...res.features);
+                  }
+                  podFeatures = dedupeFeatures(allPods, podLayer);
+                  notes.push(`POD batch query matched ${podFeatures.length} POD feature(s) across ${tokens.length} input ID(s) using fields: ${wrFlds.map(f => f.name).join(", ")}`);
+                }
+
+                if (podFeatures.length === 0) {
+                  setChain({ streamFeatures: [], podFeatures: [], activePOD: null, ditchFeatures: [], irrigationPolyFeatures: [], pouFeatures: [], activePOU: null, selectionType: "BATCH" });
+                  setDiagnostics(notes);
+                  setStatusMsg("No matching PODs found. Check Diagnostics for queried fields.");
+                  return;
+                }
+
+                // 2. Query linked POUs across all matched PODs
+                let pouFeatures = [];
+                if (includeLayers.pou && pouLayer) {
+                  setStatusMsg(`Found ${podFeatures.length} POD(s). Linking POU parcels...`);
+                  const parcelSet = new Set();
+                  const wrSet = new Set();
+                  podFeatures.forEach(p => {
+                    const pv = getAttr(p, PARCEL_FIELDS);
+                    if (pv) parcelVariants(pv).forEach(v => parcelSet.add(v));
+                    const wv = getAttr(p, WR_ID_FIELDS);
+                    if (wv) {
+                      wrSet.add(wv);
+                      const num = extractNumericWrId(wv);
+                      if (num !== null) wrSet.add(String(num));
+                    }
+                  });
+                  if (batchMode === "ids") {
+                    parseIdInput(batchInput).forEach(tok => {
+                      wrSet.add(tok);
+                      const num = extractNumericWrId(tok);
+                      if (num !== null) wrSet.add(String(num));
+                    });
+                  }
+
+                  const pouParcelFlds = findAllFields(pouLayer, PARCEL_FIELDS);
+                  const pouWrFlds = findAllFields(pouLayer, WR_ID_FIELDS);
+                  const pouOutFields = buildOutFields(pouLayer, [PARCEL_FIELDS, WR_ID_FIELDS]);
+                  const isNumFld = fld => /int|double|single|float|oid|number/i.test(String(fld.type || ""));
+                  const collectedPous = [];
+
+                  // Query POU by WR ID fields
+                  const wrVals = Array.from(wrSet);
+                  if (pouWrFlds.length > 0 && wrVals.length > 0) {
+                    for (let idx = 0; idx < wrVals.length; idx += 50) {
+                      const chunk = wrVals.slice(idx, idx + 50);
+                      const numChunk = Array.from(new Set(chunk.map(extractNumericWrId).filter(v => v !== null)));
+                      const clauses = [];
+                      for (const fld of pouWrFlds) {
+                        if (isNumFld(fld)) {
+                          if (numChunk.length > 0) clauses.push(`${fld.name} IN (${numChunk.join(",")})`);
+                        } else {
+                          clauses.push(`UPPER(${fld.name}) IN (${chunk.map(v => `'${sqlEsc(v).toUpperCase()}'`).join(",")})`);
+                        }
+                      }
+                      if (clauses.length > 0) {
+                        try {
+                          const q = pouLayer.createQuery();
+                          q.where = clauses.join(" OR ");
+                          q.outFields = pouOutFields;
+                          q.returnGeometry = true;
+                          q.num = 2000;
+                          const res = await pouLayer.queryFeatures(q);
+                          if (res.features?.length) collectedPous.push(...res.features);
+                        } catch (err) {
+                          console.warn("[Batch POU WR query] failed:", err);
+                        }
+                      }
+                    }
+                  }
+
+                  // Query POU by Parcel ID fields
+                  const parcelVals = Array.from(parcelSet);
+                  if (pouParcelFlds.length > 0 && parcelVals.length > 0) {
+                    for (let idx = 0; idx < parcelVals.length; idx += 40) {
+                      const chunk = parcelVals.slice(idx, idx + 40);
+                      const clauses = [];
+                      for (const fld of pouParcelFlds) {
+                        if (!isNumFld(fld)) {
+                          clauses.push(`UPPER(${fld.name}) IN (${chunk.map(v => `'${sqlEsc(v).toUpperCase()}'`).join(",")})`);
+                        }
+                      }
+                      if (clauses.length > 0) {
+                        try {
+                          const q = pouLayer.createQuery();
+                          q.where = clauses.join(" OR ");
+                          q.outFields = pouOutFields;
+                          q.returnGeometry = true;
+                          q.num = 2000;
+                          const res = await pouLayer.queryFeatures(q);
+                          if (res.features?.length) collectedPous.push(...res.features);
+                        } catch (err) {
+                          console.warn("[Batch POU Parcel query] failed:", err);
+                        }
+                      }
+                    }
+                  }
+
+                  pouFeatures = dedupeFeatures(collectedPous, pouLayer);
+                  notes.push(`POU batch link: ${pouFeatures.length} unique parcel(s)`);
+                }
+
+                // Helper: build combined POD multipoint geometry for 5km spatial scoping
+                const podGeoms = podFeatures.map(f => f.geometry).filter(g => g && typeof g.x === "number" && typeof g.y === "number");
+                const podMultiPoint = podGeoms.length > 0 ? {
+                  type: "multipoint",
+                  points: podGeoms.map(g => [g.x, g.y]),
+                  spatialReference: podGeoms[0].spatialReference
+                } : null;
+
+                // 3. Query linked Ditches across all matched PODs
+                let ditchFeatures = [];
+                if (includeLayers.ditch && ditchLayer) {
+                  setStatusMsg(`Found ${podFeatures.length} POD(s), ${pouFeatures.length} POU(s). Linking ditches...`);
+                  const ditchNamesSet = new Set();
+                  const strippedSet = new Set();
+                  const srcNameSet = new Set();
+                  podFeatures.forEach(p => {
+                    const dc = getAttr(p, POD_DITCH_FIELDS);
+                    splitDitchNames(dc).forEach(dn => {
+                      ditchNamesSet.add(dn);
+                      const st = stripDitchSuffix(dn);
+                      if (st) strippedSet.add(st);
+                    });
+                    const sn = getAttr(p, STREAM_FIELDS);
+                    if (sn && /\b(ditch|canal|lateral|flume|pipeline|feeder|slough)\b/i.test(sn)) srcNameSet.add(sn);
+                  });
+                  const dBuf = props.config?.podToDitchBufferDistance || 35;
+                  const dRes = await queryWaterway(
+                    ditchLayer,
+                    [Array.from(ditchNamesSet), Array.from(strippedSet), Array.from(srcNameSet)],
+                    DITCH_LAYER_FIELDS,
+                    podMultiPoint,
+                    dBuf,
+                    "Ditch",
+                    ditchNamesSet.size > 0 ? "name-first" : "spatial-first"
+                  );
+                  ditchFeatures = dedupeFeatures(dRes.features, ditchLayer);
+                  notes.push(`Ditch batch link: ${dRes.note}`);
+                }
+
+                // 4. Query linked Streams (optional)
+                let streamFeatures = [];
+                if (includeLayers.stream && streamLayer) {
+                  setStatusMsg("Linking source streams...");
+                  const srcNames = Array.from(new Set(podFeatures.map(p => getAttr(p, STREAM_FIELDS)).filter(Boolean)));
+                  const sBuf = props.config?.podToStreamBufferDistance || 35;
+                  const sRes = await queryWaterway(streamLayer, [srcNames], STREAM_FIELDS, podMultiPoint, sBuf, "Stream", "name-first");
+                  streamFeatures = dedupeFeatures(sRes.features, streamLayer);
+                  notes.push(`Stream batch link: ${sRes.note}`);
+                }
+
+                // 5. Query Irrigation Polygons (optional)
+                let irrigationPolyFeatures = [];
+                if (includeLayers.irrig && irrigationPolyLayer) {
+                  setStatusMsg("Linking irrigation polygons...");
+                  const irRes = await queryIrrigationPolys(irrigationPolyLayer, streamFeatures, ditchFeatures);
+                  irrigationPolyFeatures = dedupeFeatures(irRes.features, irrigationPolyLayer);
+                  notes.push(`Irrigation batch link: ${irRes.note}`);
+                }
+
+                const nextChain = {
+                  streamFeatures,
+                  podFeatures,
+                  activePOD: podFeatures[0] || null,
+                  ditchFeatures,
+                  irrigationPolyFeatures,
+                  pouFeatures,
+                  activePOU: pouFeatures[0] || null,
+                  selectionType: "BATCH"
+                };
+
+                setChain(nextChain);
+                await Promise.all([
+                  applyLayerFilter(podLayer, podFeatures),
+                  includeLayers.pou ? applyLayerFilter(pouLayer, pouFeatures) : Promise.resolve(),
+                  includeLayers.ditch ? applyLayerFilter(ditchLayer, ditchFeatures) : Promise.resolve(),
+                  includeLayers.stream ? applyLayerFilter(streamLayer, streamFeatures) : Promise.resolve(),
+                  includeLayers.irrig ? applyLayerFilter(irrigationPolyLayer, irrigationPolyFeatures) : Promise.resolve()
+                ]);
+                await highlightChain(nextChain);
+                setDiagnostics(notes);
+                setStatusMsg(`Batch linked: ${podFeatures.length} POD, ${pouFeatures.length} POU, ${ditchFeatures.length} ditch, ${streamFeatures.length} stream, ${irrigationPolyFeatures.length} irrig poly.`);
+              } catch (err) {
+                console.error("Batch trace error:", err);
+                setStatusMsg(`Batch trace error: ${err?.message || err}`);
+              } finally {
+                setLoading(false);
+              }
+            };
+
+            // --- Export Handlers ---
+            const getExportTargets = () => {
+              const { podLayer, pouLayer, streamLayer, ditchLayer, irrigationPolyLayer } = discoverLayers();
+              return [
+                { key: "pod", suffix: "PODs", label: "Points of Diversion", layer: podLayer, features: chain.podFeatures },
+                { key: "pou", suffix: "POUs", label: "Places of Use", layer: pouLayer, features: chain.pouFeatures },
+                { key: "ditch", suffix: "Ditches", label: "Irrigation Ditches", layer: ditchLayer, features: chain.ditchFeatures },
+                { key: "stream", suffix: "Streams", label: "Source Streams", layer: streamLayer, features: chain.streamFeatures },
+                { key: "irrig", suffix: "IrrigationPolys", label: "Irrigation Polygons", layer: irrigationPolyLayer, features: chain.irrigationPolyFeatures }
+              ].filter(t => t.features && t.features.length > 0);
+            };
+
+            const handleExportFiles = async format => {
+              const targets = getExportTargets();
+              if (targets.length === 0) {
+                setStatusMsg("Nothing to export yet — click a feature or run Batch Trace first.");
+                return;
+              }
+              setExporting(true);
+              const prefix = (exportPrefix || "WaterRights").trim().replace(/[^A-Za-z0-9_\-]/g, "_") || "WaterRights";
+              try {
+                let count = 0;
+                for (const target of targets) {
+                  setStatusMsg(`Exporting ${target.label} (${target.features.length})...`);
+                  const fullFeats = await fetchFullFeaturesForExport(target.layer, target.features);
+                  if (format === "geojson") {
+                    const fc = featuresToGeoJson(fullFeats, `${prefix}_${target.suffix}`);
+                    downloadBlob(`${prefix}_${target.suffix}.geojson`, JSON.stringify(fc, null, 2), "application/geo+json;charset=utf-8");
+                  } else {
+                    const csv = featuresToCsv(fullFeats);
+                    downloadBlob(`${prefix}_${target.suffix}.csv`, csv, "text/csv;charset=utf-8");
+                  }
+                  count++;
+                  await new Promise(res => setTimeout(res, 200));
+                }
+                setStatusMsg(`Exported ${count} ${format.toUpperCase()} file(s) with full attributes${format === "geojson" ? " (WGS84)" : ""}.`);
+              } catch (err) {
+                console.error("Export error:", err);
+                setStatusMsg(`Export failed: ${err?.message || err}`);
+              } finally {
+                setExporting(false);
+              }
+            };
+
+            const buildSqlSummaryText = () => {
+              const targets = getExportTargets();
+              if (targets.length === 0) return "";
+              return targets.map(t => {
+                const oidField = t.layer?.objectIdField || "OBJECTID";
+                const oids = Array.from(new Set(t.features.map(f => getOid(f, t.layer)).filter(id => id !== null)));
+                const title = t.layer?.title || t.label;
+                return `-- ${title} (${oids.length} features)\n${oidField} IN (${oids.join(", ")})`;
+              }).join("\n\n");
+            };
+
+            const handleCopySql = async () => {
+              const sql = buildSqlSummaryText();
+              if (!sql) return;
+              try {
+                await navigator.clipboard.writeText(sql);
+                setCopyMsg("Copied SQL filters to clipboard!");
+                setTimeout(() => setCopyMsg(""), 3000);
+              } catch (_) {
+                setCopyMsg("Copy blocked — expand SQL Filters below to copy manually.");
+              }
+            };
+
+            const handleCsvUpload = evt => {
+              const file = evt.target.files?.[0];
+              if (!file) return;
+              const reader = new FileReader();
+              reader.onload = e => {
+                const text = String(e.target?.result || "");
+                const parsed = extractIdsFromCsv(text);
+                if (parsed.ids.length > 0) {
+                  setBatchInput(parsed.ids.join("\n"));
+                  setBatchMode("ids");
+                  setCsvSummary(`Loaded ${parsed.ids.length} unique ID(s) from "${parsed.columnUsed}"${parsed.duplicatesRemoved > 0 ? ` (${parsed.duplicatesRemoved} duplicate skipped)` : ""}.`);
+                } else {
+                  setCsvSummary("Could not find any IDs in that CSV.");
+                }
+              };
+              reader.readAsText(file);
+              evt.target.value = "";
+            };
+
+            // Map click listener
+            useEffect(() => {
+              if (!jimuMapView?.view) return;
+              const handle = jimuMapView.view.on("click", async evt => {
+                try {
+                  setLoading(true);
+                  setStatusMsg("Identifying feature...");
+                  const hit = (await jimuMapView.view.hitTest(evt)).results.filter(res => res.type === "graphic" && res.graphic?.layer);
+                  if (!hit || hit.length === 0) { setLoading(false); return; }
+                  const { podLayer, pouLayer } = discoverLayers();
+                  let podGraphic = null, pouGraphic = null;
+                  for (const h of hit) {
+                    const g = h.graphic;
+                    if (podLayer && (g.layer === podLayer || g.layer.id === podLayer.id || /points of diversion|diversion|pod/i.test(g.layer.title || ""))) {
+                      podGraphic = g; break;
+                    }
+                    if (pouLayer && (g.layer === pouLayer || g.layer.id === pouLayer.id || /places of use|place of use|pou/i.test(g.layer.title || ""))) {
+                      pouGraphic = g; break;
+                    }
+                  }
+                  if (podGraphic) {
+                    const full = await hydrateFeature(podLayer, podGraphic, "POD");
+                    await runSingleTrace("POD", full);
+                  } else if (pouGraphic) {
+                    const full = await hydrateFeature(pouLayer, pouGraphic, "POU");
+                    await runSingleTrace("POU", full);
+                  } else {
+                    setStatusMsg("Click on a Point of Diversion or Place of Use Parcel.");
+                  }
+                } catch (err) {
+                  console.error("Click trace error:", err);
+                  setStatusMsg("Error linking features.");
+                } finally {
+                  setLoading(false);
+                }
+              });
+              return () => handle.remove();
+            }, [jimuMapView, autoZoom]);
+
+            const zoomAndPopup = feat => {
+              if (!feat || !jimuMapView?.view) return;
+              const id = feat.attributes?.OBJECTID ?? feat.attributes?.FID ?? feat.attributes?.fid ?? Math.random();
+              setSelectedItemId(id);
+              if (feat.geometry) jimuMapView.view.goTo(feat.geometry, { duration: 600, padding: 40 });
+              const loc = feat.geometry?.type === "point" ? feat.geometry : (feat.geometry?.extent?.center || feat.geometry);
+              jimuMapView.view.popup.open({ features: [feat], location: loc });
+            };
+
+            const zoomAll = geoms => {
+              if (geoms && jimuMapView?.view) jimuMapView.view.goTo(geoms, { duration: 600, padding: 40 });
+            };
+
+            const totalTraced = chain.podFeatures.length + chain.pouFeatures.length + chain.ditchFeatures.length + chain.streamFeatures.length + chain.irrigationPolyFeatures.length;
+            const sqlSummary = totalTraced > 0 ? buildSqlSummaryText() : "";
+
+            return jsxRuntime.jsxs("div", {
+              className: "widget-relate-hybrid-filter",
+              style: { height: "100%", display: "flex", flexDirection: "column", backgroundColor: "#fff", fontSize: "12px" },
+              children: [
+                jsxRuntime.jsx(jimuArcgis.JimuMapViewComponent, {
+                  useMapWidgetId: props.useMapWidgetIds?.[0],
+                  onActiveViewChange: v => setJimuMapView(v)
+                }),
+                // Header
+                jsxRuntime.jsxs("div", {
+                  style: { padding: "10px 14px", borderBottom: "1px solid #e0e0e0", backgroundColor: "#f8f9fa" },
+                  children: [
+                    jsxRuntime.jsxs("div", {
+                      style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "2px" },
+                      children: [
+                        jsxRuntime.jsx("div", { style: { fontWeight: 600, fontSize: "13px", color: "#1a1a1a" }, children: "Water Rights Conveyance" }),
+                        jsxRuntime.jsx("button", {
+                          onClick: () => setBatchOpen(prev => !prev),
+                          style: {
+                            padding: "2px 8px",
+                            fontSize: "11px",
+                            backgroundColor: batchOpen ? "#0079c1" : "#e8f4fc",
+                            color: batchOpen ? "#fff" : "#005a8e",
+                            border: "1px solid #0079c1",
+                            borderRadius: "4px",
+                            cursor: "pointer",
+                            fontWeight: 600
+                          },
+                          children: batchOpen ? "Hide Batch / Export" : "Batch Trace & Export"
+                        })
+                      ]
+                    }),
+                    jsxRuntime.jsx("div", { style: { fontSize: "11px", color: "#666", marginBottom: "6px" }, children: statusMsg }),
+                    diagnostics.length > 0 && jsxRuntime.jsxs("details", {
+                      style: { marginBottom: "6px" },
+                      children: [
+                        jsxRuntime.jsx("summary", { style: { fontSize: "10px", color: "#888", cursor: "pointer", outline: "none" }, children: "Diagnostics" }),
+                        jsxRuntime.jsx("ul", {
+                          style: { margin: "4px 0 0", paddingLeft: "16px", fontSize: "10px", color: "#666", lineHeight: 1.5 },
+                          children: diagnostics.map((note, idx) => jsxRuntime.jsx("li", { children: note }, idx))
+                        })
+                      ]
+                    }),
+                    jsxRuntime.jsxs("div", {
+                      style: { display: "flex", gap: "8px", alignItems: "center" },
+                      children: [
+                        jsxRuntime.jsx("button", {
+                          onClick: () => {
+                            clearGraphics();
+                            resetLayerFilters();
+                            traceCache.current.clear();
+                            if (jimuMapView?.view?.popup) jimuMapView.view.popup.close();
+                            setChain({ streamFeatures: [], podFeatures: [], activePOD: null, ditchFeatures: [], irrigationPolyFeatures: [], pouFeatures: [], activePOU: null, selectionType: null });
+                            setSelectedItemId(null);
+                            setDiagnostics([]);
+                            setCopyMsg("");
+                            setStatusMsg("Cleared. Full map restored.");
+                          },
+                          style: { padding: "4px 10px", fontSize: "11px", backgroundColor: "#fff", border: "1px solid #ccc", borderRadius: "4px", cursor: "pointer", fontWeight: 500 },
+                          children: "Clear All (Show Full Map)"
+                        }),
+                        jsxRuntime.jsxs("label", {
+                          style: { fontSize: "11px", display: "flex", alignItems: "center", gap: "4px", cursor: "pointer", marginLeft: "auto" },
+                          children: [
+                            jsxRuntime.jsx("input", { type: "checkbox", checked: autoZoom, onChange: e => setAutoZoom(e.target.checked) }),
+                            "Auto-Zoom"
+                          ]
+                        })
+                      ]
+                    })
+                  ]
+                }),
+
+                // Collapsible Batch Trace & Export Panel
+                batchOpen && jsxRuntime.jsxs("div", {
+                  style: { padding: "10px 14px", borderBottom: "1px solid #d0e3f0", backgroundColor: "#f3f9fd" },
+                  children: [
+                    jsxRuntime.jsxs("div", {
+                      style: { display: "flex", gap: "4px", marginBottom: "8px" },
+                      children: [
+                        jsxRuntime.jsx("button", {
+                          onClick: () => setBatchMode("ids"),
+                          style: { flex: 1, padding: "4px", fontSize: "11px", fontWeight: batchMode === "ids" ? 600 : 400, backgroundColor: batchMode === "ids" ? "#0079c1" : "#fff", color: batchMode === "ids" ? "#fff" : "#333", border: "1px solid #b5d3e7", borderRadius: "4px", cursor: "pointer" },
+                          children: "Water Right IDs / CSV"
+                        }),
+                        jsxRuntime.jsx("button", {
+                          onClick: () => setBatchMode("owner"),
+                          style: { flex: 1, padding: "4px", fontSize: "11px", fontWeight: batchMode === "owner" ? 600 : 400, backgroundColor: batchMode === "owner" ? "#0079c1" : "#fff", color: batchMode === "owner" ? "#fff" : "#333", border: "1px solid #b5d3e7", borderRadius: "4px", cursor: "pointer" },
+                          children: "By Owner Name"
+                        })
+                      ]
+                    }),
+
+                    batchMode === "ids" ? jsxRuntime.jsxs("div", {
+                      style: { marginBottom: "8px" },
+                      children: [
+                        jsxRuntime.jsxs("div", {
+                          style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" },
+                          children: [
+                            jsxRuntime.jsx("span", { style: { fontSize: "11px", color: "#333", fontWeight: 500 }, children: "Water Right Numbers or IDs:" }),
+                            jsxRuntime.jsx("button", {
+                              onClick: () => fileInputRef.current && fileInputRef.current.click(),
+                              style: { padding: "2px 7px", fontSize: "10px", backgroundColor: "#fff", color: "#005a8e", border: "1px solid #0079c1", borderRadius: "3px", cursor: "pointer", fontWeight: 600 },
+                              children: "Load CSV..."
+                            }),
+                            jsxRuntime.jsx("input", { ref: fileInputRef, type: "file", accept: ".csv,text/csv", onChange: handleCsvUpload, style: { display: "none" } })
+                          ]
+                        }),
+                        jsxRuntime.jsx("textarea", {
+                          value: batchInput,
+                          onChange: e => setBatchInput(e.target.value),
+                          rows: 3,
+                          placeholder: "Paste Water Right Numbers/IDs (one per line or comma-separated), or click Load CSV...",
+                          style: { width: "100%", boxSizing: "border-box", fontSize: "11px", padding: "5px", border: "1px solid #ccc", borderRadius: "4px", fontFamily: "monospace", resize: "vertical" }
+                        }),
+                        csvSummary && jsxRuntime.jsx("div", { style: { fontSize: "10px", color: "#005a8e", marginTop: "2px" }, children: csvSummary })
+                      ]
+                    }) : jsxRuntime.jsxs("div", {
+                      style: { marginBottom: "8px" },
+                      children: [
+                        jsxRuntime.jsx("div", { style: { fontSize: "11px", color: "#333", fontWeight: 500, marginBottom: "4px" }, children: "Owner contains:" }),
+                        jsxRuntime.jsx("input", {
+                          type: "text",
+                          value: ownerInput,
+                          onChange: e => setOwnerInput(e.target.value),
+                          placeholder: "e.g. ARCO ENVIRONMENTAL REMEDIATION",
+                          style: { width: "100%", boxSizing: "border-box", fontSize: "11px", padding: "5px", border: "1px solid #ccc", borderRadius: "4px" }
+                        })
+                      ]
+                    }),
+
+                    // Layer checkboxes
+                    jsxRuntime.jsxs("div", {
+                      style: { display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "8px", fontSize: "11px", color: "#333" },
+                      children: [
+                        jsxRuntime.jsxs("label", { style: { display: "flex", alignItems: "center", gap: "3px" }, children: [jsxRuntime.jsx("input", { type: "checkbox", checked: true, disabled: true }), "PODs"] }),
+                        jsxRuntime.jsxs("label", { style: { display: "flex", alignItems: "center", gap: "3px", cursor: "pointer" }, children: [jsxRuntime.jsx("input", { type: "checkbox", checked: includeLayers.pou, onChange: e => setIncludeLayers(p => Object.assign({}, p, { pou: e.target.checked })) }), "POUs"] }),
+                        jsxRuntime.jsxs("label", { style: { display: "flex", alignItems: "center", gap: "3px", cursor: "pointer" }, children: [jsxRuntime.jsx("input", { type: "checkbox", checked: includeLayers.ditch, onChange: e => setIncludeLayers(p => Object.assign({}, p, { ditch: e.target.checked })) }), "Ditches"] }),
+                        jsxRuntime.jsxs("label", { style: { display: "flex", alignItems: "center", gap: "3px", cursor: "pointer" }, children: [jsxRuntime.jsx("input", { type: "checkbox", checked: includeLayers.stream, onChange: e => setIncludeLayers(p => Object.assign({}, p, { stream: e.target.checked })) }), "Streams"] }),
+                        jsxRuntime.jsxs("label", { style: { display: "flex", alignItems: "center", gap: "3px", cursor: "pointer" }, children: [jsxRuntime.jsx("input", { type: "checkbox", checked: includeLayers.irrig, onChange: e => setIncludeLayers(p => Object.assign({}, p, { irrig: e.target.checked })) }), "Irrig Polys"] })
+                      ]
+                    }),
+
+                    jsxRuntime.jsx("button", {
+                      onClick: runBatchTrace,
+                      disabled: loading,
+                      style: { width: "100%", padding: "6px", fontSize: "12px", fontWeight: 600, backgroundColor: loading ? "#8bb8d6" : "#0079c1", color: "#fff", border: "none", borderRadius: "4px", cursor: loading ? "wait" : "pointer", marginBottom: "8px" },
+                      children: loading ? "Tracing..." : "Run Batch Trace on Map"
+                    }),
+
+                    // Export Controls
+                    jsxRuntime.jsxs("div", {
+                      style: { borderTop: "1px solid #d0e3f0", paddingTop: "8px" },
+                      children: [
+                        jsxRuntime.jsxs("div", {
+                          style: { display: "flex", alignItems: "center", gap: "6px", marginBottom: "6px" },
+                          children: [
+                            jsxRuntime.jsx("span", { style: { fontSize: "11px", color: "#333", fontWeight: 500 }, children: "File Prefix:" }),
+                            jsxRuntime.jsx("input", {
+                              type: "text",
+                              value: exportPrefix,
+                              onChange: e => setExportPrefix(e.target.value),
+                              style: { flex: 1, fontSize: "11px", padding: "3px 6px", border: "1px solid #ccc", borderRadius: "3px" }
+                            })
+                          ]
+                        }),
+                        jsxRuntime.jsxs("div", {
+                          style: { display: "flex", gap: "6px" },
+                          children: [
+                            jsxRuntime.jsx("button", {
+                              onClick: () => handleExportFiles("geojson"),
+                              disabled: exporting || totalTraced === 0,
+                              style: { flex: 1, padding: "5px 6px", fontSize: "11px", fontWeight: 600, backgroundColor: totalTraced > 0 ? "#2b8000" : "#ccc", color: "#fff", border: "none", borderRadius: "4px", cursor: totalTraced > 0 ? "pointer" : "not-allowed" },
+                              children: exporting ? "Exporting..." : "Export GeoJSON"
+                            }),
+                            jsxRuntime.jsx("button", {
+                              onClick: () => handleExportFiles("csv"),
+                              disabled: exporting || totalTraced === 0,
+                              style: { flex: 1, padding: "5px 6px", fontSize: "11px", fontWeight: 600, backgroundColor: totalTraced > 0 ? "#4a5568" : "#ccc", color: "#fff", border: "none", borderRadius: "4px", cursor: totalTraced > 0 ? "pointer" : "not-allowed" },
+                              children: "Export CSV"
+                            }),
+                            jsxRuntime.jsx("button", {
+                              onClick: handleCopySql,
+                              disabled: totalTraced === 0,
+                              style: { flex: 1, padding: "5px 6px", fontSize: "11px", fontWeight: 600, backgroundColor: totalTraced > 0 ? "#fff" : "#eee", color: totalTraced > 0 ? "#005a8e" : "#999", border: "1px solid #0079c1", borderRadius: "4px", cursor: totalTraced > 0 ? "pointer" : "not-allowed" },
+                              children: "Copy SQL"
+                            })
+                          ]
+                        }),
+                        copyMsg && jsxRuntime.jsx("div", { style: { fontSize: "10px", color: "#2b8000", marginTop: "4px", fontWeight: 500 }, children: copyMsg }),
+                        sqlSummary && jsxRuntime.jsxs("details", {
+                          style: { marginTop: "6px" },
+                          children: [
+                            jsxRuntime.jsx("summary", { style: { fontSize: "10px", color: "#005a8e", cursor: "pointer" }, children: "View Portal Layer SQL Filters" }),
+                            jsxRuntime.jsx("pre", {
+                              style: { margin: "4px 0 0", padding: "6px", backgroundColor: "#fff", border: "1px solid #ddd", borderRadius: "4px", fontSize: "10px", maxHeight: "120px", overflow: "auto", whiteSpace: "pre-wrap", wordBreak: "break-all" },
+                              children: sqlSummary
+                            })
+                          ]
+                        })
+                      ]
+                    })
+                  ]
+                }),
+
+                // Conveyance Cards
+                jsxRuntime.jsxs("div", {
+                  style: { flex: 1, overflowY: "auto", padding: "10px 14px" },
+                  children: [
+                    jsxRuntime.jsxs("div", {
+                      style: { marginBottom: "10px" },
+                      children: [
+                        // 1. Source Stream
+                        jsxRuntime.jsxs("div", {
+                          style: { border: "1px solid #00c3ff", borderLeft: "4px solid #00c3ff", borderRadius: "4px", padding: "8px 10px", marginBottom: "4px", backgroundColor: "#f0fbff" },
+                          children: [
+                            jsxRuntime.jsxs("div", {
+                              style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "2px" },
+                              children: [
+                                jsxRuntime.jsx("span", { style: { fontWeight: 600, fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.5px", color: "#007b9e" }, children: "1. Source Stream" }),
+                                chain.streamFeatures.length > 0 && jsxRuntime.jsx("button", { onClick: () => zoomAndPopup(chain.streamFeatures[0]), style: { fontSize: "10px", padding: "1px 6px", backgroundColor: "#00c3ff", color: "#fff", border: "none", borderRadius: "2px", cursor: "pointer" }, children: "Zoom & Popup" })
+                              ]
+                            }),
+                            jsxRuntime.jsx("div", { style: { fontSize: "12px", color: "#333" }, children: chain.streamFeatures.length > 0 ? `${getAttr(chain.streamFeatures[0], STREAM_FIELDS) || "Connected NHDFlowline"}${chain.streamFeatures.length > 1 ? ` (+${chain.streamFeatures.length - 1} more)` : ""}` : "No stream linked" })
+                          ]
+                        }),
+                        jsxRuntime.jsx("div", { style: { textAlign: "center", color: "#bbb", fontSize: "10px", margin: "-2px 0 2px 0" }, children: "|" }),
+
+                        // 2. POD
+                        jsxRuntime.jsxs("div", {
+                          style: { border: "1px solid #ff9600", borderLeft: "4px solid #ff9600", borderRadius: "4px", padding: "8px 10px", marginBottom: "4px", backgroundColor: "#fffaf0" },
+                          children: [
+                            jsxRuntime.jsxs("div", {
+                              style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "2px" },
+                              children: [
+                                jsxRuntime.jsx("span", { style: { fontWeight: 600, fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.5px", color: "#b36b00" }, children: "2. Point of Diversion (POD)" }),
+                                chain.podFeatures.length > 1
+                                  ? jsxRuntime.jsx("button", { onClick: () => zoomAll(chain.podFeatures.map(f => f.geometry)), style: { fontSize: "10px", padding: "1px 6px", backgroundColor: "#ff9600", color: "#fff", border: "none", borderRadius: "2px", cursor: "pointer" }, children: "Zoom All" })
+                                  : (chain.activePOD && jsxRuntime.jsx("button", { onClick: () => zoomAndPopup(chain.activePOD), style: { fontSize: "10px", padding: "1px 6px", backgroundColor: "#ff9600", color: "#fff", border: "none", borderRadius: "2px", cursor: "pointer" }, children: "Zoom & Popup" }))
+                              ]
+                            }),
+                            jsxRuntime.jsx("div", {
+                              style: { fontSize: "12px", color: "#333" },
+                              children: chain.podFeatures.length > 1
+                                ? `Matched ${chain.podFeatures.length} POD(s)`
+                                : (chain.activePOD ? `Water Right ID: ${getAttr(chain.activePOD, WR_ID_FIELDS) || "Selected POD"}` : "No POD selected")
+                            }),
+                            chain.activePOD && chain.podFeatures.length === 1 && jsxRuntime.jsxs("div", {
+                              style: { fontSize: "11px", color: "#666", marginTop: "2px" },
+                              children: ["Source: ", getAttr(chain.activePOD, ["source_name", "SOURCE_NAME"]) || "N/A", " | Parcel: ", getAttr(chain.activePOD, PARCEL_FIELDS) || "N/A"]
+                            })
+                          ]
+                        }),
+                        jsxRuntime.jsx("div", { style: { textAlign: "center", color: "#bbb", fontSize: "10px", margin: "-2px 0 2px 0" }, children: "|" }),
+
+                        // 3. Irrigation Ditches
+                        jsxRuntime.jsxs("div", {
+                          style: { border: "1px solid #00ffc8", borderLeft: "4px solid #00b38c", borderRadius: "4px", padding: "8px 10px", marginBottom: "4px", backgroundColor: "#f0fffb" },
+                          children: [
+                            jsxRuntime.jsxs("div", {
+                              style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "2px" },
+                              children: [
+                                jsxRuntime.jsx("span", { style: { fontWeight: 600, fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.5px", color: "#008a6c" }, children: "3. Irrigation Ditches (WRS)" }),
+                                chain.ditchFeatures.length > 0 && jsxRuntime.jsx("button", { onClick: () => chain.ditchFeatures.length > 1 ? zoomAll(chain.ditchFeatures.map(f => f.geometry)) : zoomAndPopup(chain.ditchFeatures[0]), style: { fontSize: "10px", padding: "1px 6px", backgroundColor: "#00b38c", color: "#fff", border: "none", borderRadius: "2px", cursor: "pointer" }, children: chain.ditchFeatures.length > 1 ? "Zoom All" : "Zoom & Popup" })
+                              ]
+                            }),
+                            jsxRuntime.jsx("div", {
+                              style: { fontSize: "12px", color: "#333" },
+                              children: chain.ditchFeatures.length > 0
+                                ? `${Array.from(new Set(chain.ditchFeatures.map(f => getAttr(f, DITCH_LAYER_FIELDS) || "Ditch"))).slice(0, 5).join(", ")} (${chain.ditchFeatures.length} feature${chain.ditchFeatures.length === 1 ? "" : "s"})`
+                                : "No nearby ditches"
+                            })
+                          ]
+                        }),
+                        jsxRuntime.jsx("div", { style: { textAlign: "center", color: "#bbb", fontSize: "10px", margin: "-2px 0 2px 0" }, children: "|" }),
+
+                        // 4. Irrigation Polygons
+                        jsxRuntime.jsxs("div", {
+                          style: { border: "1px solid #e6a800", borderLeft: "4px solid #d28c00", borderRadius: "4px", padding: "8px 10px", marginBottom: "4px", backgroundColor: "#fffdf2" },
+                          children: [
+                            jsxRuntime.jsxs("div", {
+                              style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "2px" },
+                              children: [
+                                jsxRuntime.jsx("span", { style: { fontWeight: 600, fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.5px", color: "#9e6800" }, children: "4. Irrigation Polygons" }),
+                                chain.irrigationPolyFeatures.length > 0 && jsxRuntime.jsxs("div", {
+                                  style: { display: "flex", gap: "4px" },
+                                  children: [
+                                    jsxRuntime.jsx("button", { onClick: () => zoomAndPopup(chain.irrigationPolyFeatures[0]), style: { fontSize: "10px", padding: "1px 6px", backgroundColor: "#d28c00", color: "#fff", border: "none", borderRadius: "2px", cursor: "pointer" }, children: "Zoom & Popup" }),
+                                    chain.irrigationPolyFeatures.length > 1 && jsxRuntime.jsx("button", { onClick: () => zoomAll(chain.irrigationPolyFeatures.map(f => f.geometry)), style: { fontSize: "10px", padding: "1px 6px", backgroundColor: "#9e6800", color: "#fff", border: "none", borderRadius: "2px", cursor: "pointer" }, children: "Zoom All" })
+                                  ]
+                                })
+                              ]
+                            }),
+                            jsxRuntime.jsx("div", { style: { fontSize: "12px", color: "#333" }, children: chain.irrigationPolyFeatures.length > 0 ? `Matched ${chain.irrigationPolyFeatures.length} Irrigation Polygon(s) along stream/ditch` : "No irrigation polygons intersected by stream/ditch" })
+                          ]
+                        }),
+                        jsxRuntime.jsx("div", { style: { textAlign: "center", color: "#bbb", fontSize: "10px", margin: "-2px 0 2px 0" }, children: "|" }),
+
+                        // 5. Place of Use Parcels
+                        jsxRuntime.jsxs("div", {
+                          style: { border: "1px solid #38a800", borderLeft: "4px solid #38a800", borderRadius: "4px", padding: "8px 10px", marginBottom: "4px", backgroundColor: "#f4faf0" },
+                          children: [
+                            jsxRuntime.jsxs("div", {
+                              style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "2px" },
+                              children: [
+                                jsxRuntime.jsx("span", { style: { fontWeight: 600, fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.5px", color: "#2b8000" }, children: "5. Place of Use Parcels" }),
+                                chain.pouFeatures.length > 0 && jsxRuntime.jsx("button", { onClick: () => zoomAll(chain.pouFeatures.map(f => f.geometry)), style: { fontSize: "10px", padding: "1px 6px", backgroundColor: "#38a800", color: "#fff", border: "none", borderRadius: "2px", cursor: "pointer" }, children: "Zoom All" })
+                              ]
+                            }),
+                            jsxRuntime.jsx("div", {
+                              style: { fontSize: "12px", color: "#333" },
+                              children: chain.pouFeatures.length > 0
+                                ? `Matched ${chain.pouFeatures.length} Parcel(s) [Parcel ID: ${getAttr(chain.pouFeatures[0], PARCEL_FIELDS) || "N/A"}]`
+                                : "No matching POU parcels"
+                            })
+                          ]
+                        })
+                      ]
+                    }),
+
+                    // Linked Lists
+                    (chain.selectionType === "POD" || chain.selectionType === "BATCH") && chain.pouFeatures.length > 0 && jsxRuntime.jsxs("div", {
+                      style: { marginTop: "12px", borderTop: "1px solid #e0e0e0", paddingTop: "10px" },
+                      children: [
+                        jsxRuntime.jsxs("div", { style: { fontWeight: 600, color: "#333", marginBottom: "6px" }, children: ["Linked Parcels (", chain.pouFeatures.length, "):"] }),
+                        jsxRuntime.jsx("div", {
+                          style: { display: "flex", flexDirection: "column", gap: "6px" },
+                          children: chain.pouFeatures.slice(0, 100).map((feat, idx) => {
+                            const id = feat.attributes?.OBJECTID ?? feat.attributes?.FID ?? idx;
+                            const isSel = selectedItemId === id;
+                            return jsxRuntime.jsxs("div", {
+                              onClick: () => zoomAndPopup(feat),
+                              style: { border: isSel ? "2px solid #38a800" : "1px solid #ddd", borderRadius: "4px", padding: "8px 10px", backgroundColor: isSel ? "#f4faf0" : "#fff", cursor: "pointer" },
+                              children: [
+                                jsxRuntime.jsxs("div", {
+                                  style: { display: "flex", justifyContent: "space-between", alignItems: "center" },
+                                  children: [
+                                    jsxRuntime.jsxs("span", { style: { fontWeight: 600, color: "#2b8000" }, children: ["Parcel #", idx + 1] }),
+                                    jsxRuntime.jsx("span", { style: { fontSize: "10px", color: "#007b9e" }, children: "Click for Popup" })
+                                  ]
+                                }),
+                                jsxRuntime.jsxs("div", { style: { fontSize: "11px", color: "#444", marginTop: "2px" }, children: ["Parcel ID: ", getAttr(feat, PARCEL_FIELDS) || "N/A"] })
+                              ]
+                            }, idx);
+                          })
+                        })
+                      ]
+                    }),
+
+                    (chain.selectionType === "POU" || chain.selectionType === "BATCH") && chain.podFeatures.length > 0 && jsxRuntime.jsxs("div", {
+                      style: { marginTop: "12px", borderTop: "1px solid #e0e0e0", paddingTop: "10px" },
+                      children: [
+                        jsxRuntime.jsxs("div", { style: { fontWeight: 600, color: "#333", marginBottom: "6px" }, children: ["Linked Points of Diversion (", chain.podFeatures.length, "):"] }),
+                        jsxRuntime.jsx("div", {
+                          style: { display: "flex", flexDirection: "column", gap: "6px" },
+                          children: chain.podFeatures.slice(0, 100).map((feat, idx) => {
+                            const id = feat.attributes?.OBJECTID ?? feat.attributes?.FID ?? idx;
+                            const isSel = selectedItemId === id;
+                            return jsxRuntime.jsxs("div", {
+                              onClick: () => zoomAndPopup(feat),
+                              style: { border: isSel ? "2px solid #ff9600" : "1px solid #ddd", borderRadius: "4px", padding: "8px 10px", backgroundColor: isSel ? "#fffaf0" : "#fff", cursor: "pointer" },
+                              children: [
+                                jsxRuntime.jsxs("div", {
+                                  style: { display: "flex", justifyContent: "space-between", alignItems: "center" },
+                                  children: [
+                                    jsxRuntime.jsxs("span", { style: { fontWeight: 600, color: "#b36b00" }, children: ["POD #", idx + 1] }),
+                                    jsxRuntime.jsx("span", { style: { fontSize: "10px", color: "#007b9e" }, children: "Click for Popup" })
+                                  ]
+                                }),
+                                jsxRuntime.jsxs("div", { style: { fontSize: "11px", color: "#444", marginTop: "2px" }, children: ["Water Right: ", getAttr(feat, WR_ID_FIELDS) || "N/A", " | Source: ", getAttr(feat, STREAM_FIELDS) || "N/A"] })
+                              ]
+                            }, idx);
+                          })
+                        })
+                      ]
+                    }),
+
+                    chain.irrigationPolyFeatures.length > 0 && jsxRuntime.jsxs("div", {
+                      style: { marginTop: "12px", borderTop: "1px solid #e0e0e0", paddingTop: "10px" },
+                      children: [
+                        jsxRuntime.jsxs("div", { style: { fontWeight: 600, color: "#333", marginBottom: "6px" }, children: ["Linked Irrigation Polygons (", chain.irrigationPolyFeatures.length, "):"] }),
+                        jsxRuntime.jsx("div", {
+                          style: { display: "flex", flexDirection: "column", gap: "6px" },
+                          children: chain.irrigationPolyFeatures.slice(0, 100).map((feat, idx) => {
+                            const id = feat.attributes?.OBJECTID ?? feat.attributes?.FID ?? `irrig_${idx}`;
+                            const isSel = selectedItemId === id;
+                            const label = getAttr(feat, IRRIG_LABEL_FIELDS) || `OBJECTID ${feat.attributes?.OBJECTID ?? idx + 1}`;
+                            return jsxRuntime.jsxs("div", {
+                              onClick: () => zoomAndPopup(feat),
+                              style: { border: isSel ? "2px solid #d28c00" : "1px solid #ddd", borderRadius: "4px", padding: "8px 10px", backgroundColor: isSel ? "#fffdf2" : "#fff", cursor: "pointer" },
+                              children: [
+                                jsxRuntime.jsxs("div", {
+                                  style: { display: "flex", justifyContent: "space-between", alignItems: "center" },
+                                  children: [
+                                    jsxRuntime.jsxs("span", { style: { fontWeight: 600, color: "#9e6800" }, children: ["Irrigation Polygon #", idx + 1] }),
+                                    jsxRuntime.jsx("span", { style: { fontSize: "10px", color: "#007b9e" }, children: "Click for Popup" })
+                                  ]
+                                }),
+                                jsxRuntime.jsx("div", { style: { fontSize: "11px", color: "#444", marginTop: "2px" }, children: label })
+                              ]
+                            }, idx);
+                          })
+                        })
+                      ]
+                    })
+                  ]
+                })
+              ]
+            });
+          }
+
+          function setPublicPath(e) { n.p = e; }
+        })();
+
+        return l;
+      })());
+    }
+  };
+});
