@@ -43,8 +43,9 @@ System.register(["jimu-core/emotion", "jimu-core", "jimu-arcgis"], function (e, 
           const { useState, useEffect, useRef } = jimuCore.React;
 
           // --- Candidate Field Lists ---
-          const PARCEL_FIELDS = ["PARCELID", "PARCEL_ID", "parcelid", "parcel_id", "Parcel_ID", "GEOCODE", "geocode", "PARCEL", "parcel", "PARCEL_NUM", "PARCEL_NO", "TAXID", "PARID"];
-          const WR_ID_FIELDS = ["WR_NUMBER", "wr_number", "WATER_RIGHT_NUMBER", "water_right_number", "wtr_id", "WTR_ID", "wr_id", "WR_ID", "wrkey", "WRKEY", "WR_KEY", "WRGT_ID_SEQ", "WRNUM", "WR_NUM"];
+          const PARCEL_FIELDS = ["PARCELID", "PARCEL_ID", "parcelid", "parcel_id", "Parcel_ID", "PARCEL_IDS", "parcel_ids", "GEOCODE", "geocode", "GEOCODES", "geocodes", "PARCEL", "parcel", "PARCEL_NUM", "PARCEL_NO", "TAXID", "PARID"];
+          const WR_ID_FIELDS = ["WR_NUMBER", "wr_number", "WR_NUMBERS", "wr_numbers", "WATER_RIGHT_NUMBER", "water_right_number", "wtr_id", "WTR_ID", "WTR_IDS", "wtr_ids", "wr_id", "WR_ID", "WR_IDS", "wr_ids", "wrkey", "WRKEY", "WR_KEY", "WRGT_ID_SEQ", "WRNUM", "WR_NUM"];
+          const POD_OID_FIELDS = ["POD_OBJECTIDS", "pod_objectids", "POD_OBJECTID", "pod_objectid", "POD_OID", "pod_oid"];
           const OWNER_FIELDS = ["OWNERS", "owners", "OWNER", "owner", "OWNER_NAME", "owner_name", "OwnerName", "PRIMARY_OWNER", "WR_OWNER", "NAME"];
           const STREAM_FIELDS = ["gnis_name", "GNIS_NAME", "source_name", "SOURCE_NAME", "STREAM_NAME", "stream_name"];
           const DITCH_LAYER_FIELDS = ["DITCH_NAME", "ditch_name", "NAME", "name", "CANAL_NAME", "canal_name"];
@@ -1211,16 +1212,29 @@ System.register(["jimu-core/emotion", "jimu-core", "jimu-arcgis"], function (e, 
                 let pouFeatures = [];
                 if (includeLayers.pou && pouLayer) {
                   setStatusMsg(`Found ${podFeatures.length} POD(s). Linking POU parcels...`);
+                  const splitMulti = raw => raw ? String(raw).split(/[,;|\r\n]+/).map(s => s.trim()).filter(Boolean) : [];
                   const parcelSet = new Set();
                   const wrSet = new Set();
+                  const podOidSet = new Set();
+
                   podFeatures.forEach(p => {
-                    const pv = getAttr(p, PARCEL_FIELDS);
-                    if (pv) parcelVariants(pv).forEach(v => parcelSet.add(v));
-                    const wv = getAttr(p, WR_ID_FIELDS);
-                    if (wv) {
-                      wrSet.add(wv);
-                      const num = extractNumericWrId(wv);
-                      if (num !== null) wrSet.add(String(num));
+                    const oid = getOid(p, podLayer);
+                    if (oid !== null) podOidSet.add(String(oid));
+                    const attrs = p?.attributes || {};
+                    for (const key of Object.keys(attrs)) {
+                      const val = attrs[key];
+                      if (val === null || val === undefined || String(val).trim() === "") continue;
+                      const kl = key.toLowerCase();
+                      if (PARCEL_FIELDS.some(f => f.toLowerCase() === kl)) {
+                        splitMulti(val).forEach(item => parcelVariants(item).forEach(v => parcelSet.add(v)));
+                      }
+                      if (WR_ID_FIELDS.some(f => f.toLowerCase() === kl)) {
+                        splitMulti(val).forEach(item => {
+                          wrSet.add(item);
+                          const num = extractNumericWrId(item);
+                          if (num !== null) wrSet.add(String(num));
+                        });
+                      }
                     }
                   });
                   if (batchMode === "ids") {
@@ -1233,11 +1247,26 @@ System.register(["jimu-core/emotion", "jimu-core", "jimu-arcgis"], function (e, 
 
                   const pouParcelFlds = findAllFields(pouLayer, PARCEL_FIELDS);
                   const pouWrFlds = findAllFields(pouLayer, WR_ID_FIELDS);
-                  const pouOutFields = buildOutFields(pouLayer, [PARCEL_FIELDS, WR_ID_FIELDS]);
+                  const pouPodOidFlds = findAllFields(pouLayer, POD_OID_FIELDS);
+                  const pouOutFields = buildOutFields(pouLayer, [PARCEL_FIELDS, WR_ID_FIELDS, POD_OID_FIELDS]);
                   const isNumFld = fld => /int|double|single|float|oid|number/i.test(String(fld.type || ""));
                   const collectedPous = [];
 
-                  // Query POU by WR ID fields
+                  const runPouWhere = async where => {
+                    try {
+                      const q = pouLayer.createQuery();
+                      q.where = where;
+                      q.outFields = pouOutFields;
+                      q.returnGeometry = true;
+                      q.num = 2000;
+                      const res = await pouLayer.queryFeatures(q);
+                      if (res.features?.length) collectedPous.push(...res.features);
+                    } catch (err) {
+                      console.warn("[Batch POU query] failed:", where, err);
+                    }
+                  };
+
+                  // 2a. Query POU by WR ID fields (exact IN)
                   const wrVals = Array.from(wrSet);
                   if (pouWrFlds.length > 0 && wrVals.length > 0) {
                     for (let idx = 0; idx < wrVals.length; idx += 50) {
@@ -1251,23 +1280,11 @@ System.register(["jimu-core/emotion", "jimu-core", "jimu-arcgis"], function (e, 
                           clauses.push(`UPPER(${fld.name}) IN (${chunk.map(v => `'${sqlEsc(v).toUpperCase()}'`).join(",")})`);
                         }
                       }
-                      if (clauses.length > 0) {
-                        try {
-                          const q = pouLayer.createQuery();
-                          q.where = clauses.join(" OR ");
-                          q.outFields = pouOutFields;
-                          q.returnGeometry = true;
-                          q.num = 2000;
-                          const res = await pouLayer.queryFeatures(q);
-                          if (res.features?.length) collectedPous.push(...res.features);
-                        } catch (err) {
-                          console.warn("[Batch POU WR query] failed:", err);
-                        }
-                      }
+                      if (clauses.length > 0) await runPouWhere(clauses.join(" OR "));
                     }
                   }
 
-                  // Query POU by Parcel ID fields
+                  // 2b. Query POU by Parcel ID / Geocode fields (exact IN)
                   const parcelVals = Array.from(parcelSet);
                   if (pouParcelFlds.length > 0 && parcelVals.length > 0) {
                     for (let idx = 0; idx < parcelVals.length; idx += 40) {
@@ -1278,24 +1295,67 @@ System.register(["jimu-core/emotion", "jimu-core", "jimu-arcgis"], function (e, 
                           clauses.push(`UPPER(${fld.name}) IN (${chunk.map(v => `'${sqlEsc(v).toUpperCase()}'`).join(",")})`);
                         }
                       }
-                      if (clauses.length > 0) {
-                        try {
-                          const q = pouLayer.createQuery();
-                          q.where = clauses.join(" OR ");
-                          q.outFields = pouOutFields;
-                          q.returnGeometry = true;
-                          q.num = 2000;
-                          const res = await pouLayer.queryFeatures(q);
-                          if (res.features?.length) collectedPous.push(...res.features);
-                        } catch (err) {
-                          console.warn("[Batch POU Parcel query] failed:", err);
+                      if (clauses.length > 0) await runPouWhere(clauses.join(" OR "));
+                    }
+                  }
+
+                  // 2c. Query POU by POD_OBJECTIDS if available
+                  const podOidVals = Array.from(podOidSet);
+                  if (pouPodOidFlds.length > 0 && podOidVals.length > 0) {
+                    for (let idx = 0; idx < podOidVals.length; idx += 25) {
+                      const chunk = podOidVals.slice(idx, idx + 25);
+                      const clauses = [];
+                      for (const fld of pouPodOidFlds) {
+                        if (isNumFld(fld)) {
+                          clauses.push(`${fld.name} IN (${chunk.join(",")})`);
+                        } else {
+                          chunk.forEach(oid => clauses.push(`${fld.name} LIKE '%${sqlEsc(oid)}%'`));
                         }
+                      }
+                      if (clauses.length > 0) await runPouWhere(clauses.join(" OR "));
+                    }
+                  }
+
+                  // 2d. Substring LIKE fallback for multi-value WR or Parcel fields if exact IN found nothing
+                  if (collectedPous.length === 0) {
+                    const strWrFlds = pouWrFlds.filter(f => !isNumFld(f));
+                    if (strWrFlds.length > 0 && wrVals.length > 0) {
+                      for (let idx = 0; idx < wrVals.length; idx += 15) {
+                        const chunk = wrVals.slice(idx, idx + 15);
+                        const clauses = [];
+                        strWrFlds.forEach(fld => chunk.forEach(v => clauses.push(sqlLike(fld.name, v))));
+                        if (clauses.length > 0) await runPouWhere(clauses.join(" OR "));
+                      }
+                    }
+                    const strParcelFlds = pouParcelFlds.filter(f => !isNumFld(f));
+                    if (collectedPous.length === 0 && strParcelFlds.length > 0 && parcelVals.length > 0) {
+                      for (let idx = 0; idx < parcelVals.length; idx += 15) {
+                        const chunk = parcelVals.slice(idx, idx + 15);
+                        const clauses = [];
+                        strParcelFlds.forEach(fld => chunk.forEach(v => clauses.push(sqlLike(fld.name, v))));
+                        if (clauses.length > 0) await runPouWhere(clauses.join(" OR "));
+                      }
+                    }
+                  }
+
+                  // 2e. Spatial fallback (100 m around PODs) if ID matching still found 0
+                  if (collectedPous.length === 0) {
+                    const pts = podFeatures.map(f => f.geometry).filter(g => g && typeof g.x === "number" && typeof g.y === "number");
+                    if (pts.length > 0) {
+                      const mp = { type: "multipoint", points: pts.map(g => [g.x, g.y]), spatialReference: pts[0].spatialReference };
+                      const spatialHits = await querySpatialFallback(pouLayer, mp, 100);
+                      if (spatialHits.length > 0) {
+                        collectedPous.push(...spatialHits);
+                        notes.push(`POU spatial fallback matched ${spatialHits.length} parcel(s) within 100 m of PODs`);
                       }
                     }
                   }
 
                   pouFeatures = dedupeFeatures(collectedPous, pouLayer);
-                  notes.push(`POU batch link: ${pouFeatures.length} unique parcel(s)`);
+                  notes.push(`POU batch link: ${pouFeatures.length} unique parcel(s) | WR fields: [${pouWrFlds.map(f => f.name).join(", ") || "none"}] (${wrVals.length} vals) | Parcel fields: [${pouParcelFlds.map(f => f.name).join(", ") || "none"}] (${parcelVals.length} vals) | POD_OID fields: [${pouPodOidFlds.map(f => f.name).join(", ") || "none"}]`);
+                  if (pouFeatures.length === 0) {
+                    notes.push(`POU layer available fields: ${(pouLayer.fields || []).map(f => f.name).join(", ")}`);
+                  }
                 }
 
                 // Helper: build combined POD multipoint geometry for 5km spatial scoping
