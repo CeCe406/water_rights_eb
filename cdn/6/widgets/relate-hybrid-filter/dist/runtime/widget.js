@@ -1386,30 +1386,93 @@ System.register(["jimu-core/emotion", "jimu-core", "jimu-arcgis"], function (e, 
                 if (includeLayers.ditch && ditchLayer) {
                   setStatusMsg(`Found ${podFeatures.length} POD(s), ${pouFeatures.length} POU(s). Linking ditches...`);
                   const ditchNamesSet = new Set();
-                  const strippedSet = new Set();
+                  const rootNamesSet = new Set();
                   const srcNameSet = new Set();
+                  const extractDitchRoots = name => {
+                    const roots = new Set();
+                    const clean = String(name || "").trim();
+                    if (!clean) return [];
+                    roots.add(clean);
+                    // Strip trailing "NO. 1", "#1", "DITCH", "CANAL", etc.
+                    const noNum = clean.replace(/\s*(NO\.?\s*\d+|#\s*\d+)\s*$/i, "").trim();
+                    if (noNum.length > 1) roots.add(noNum);
+                    const noSuffix = noNum.replace(/\s*\b(DITCHES|DITCH|CANAL|LATERAL|FLUME|PIPELINE)\b\s*$/i, "").trim();
+                    if (noSuffix.length > 2) roots.add(noSuffix);
+                    // Also hyphen <-> space variants (e.g. "FIFER-CUMMOCK" -> "FIFER CUMMOCK")
+                    Array.from(roots).forEach(r => {
+                      if (r.includes("-")) roots.add(r.replace(/-/g, " "));
+                    });
+                    return Array.from(roots).filter(r => r.length > 2);
+                  };
                   podFeatures.forEach(p => {
                     const dc = getAttr(p, POD_DITCH_FIELDS);
                     splitDitchNames(dc).forEach(dn => {
                       ditchNamesSet.add(dn);
-                      const st = stripDitchSuffix(dn);
-                      if (st) strippedSet.add(st);
+                      extractDitchRoots(dn).forEach(r => rootNamesSet.add(r));
                     });
                     const sn = getAttr(p, STREAM_FIELDS);
                     if (sn && /\b(ditch|canal|lateral|flume|pipeline|feeder|slough)\b/i.test(sn)) srcNameSet.add(sn);
                   });
+
+                  // Query ALL root ditch names together within 10 km of PODs so one match doesn't short-circuit the others
                   const dBuf = props.config?.podToDitchBufferDistance || 35;
-                  const dRes = await queryWaterway(
-                    ditchLayer,
-                    [Array.from(ditchNamesSet), Array.from(strippedSet), Array.from(srcNameSet)],
-                    DITCH_LAYER_FIELDS,
-                    podMultiPoint,
-                    dBuf,
-                    "Ditch",
-                    ditchNamesSet.size > 0 ? "name-first" : "spatial-first"
-                  );
-                  ditchFeatures = dedupeFeatures(dRes.features, ditchLayer);
-                  notes.push(`Ditch batch link: ${dRes.note}`);
+                  const ditchNameField = findField(ditchLayer, DITCH_LAYER_FIELDS);
+                  const ditchOutFields = buildOutFields(ditchLayer, [DITCH_LAYER_FIELDS]);
+                  const allRoots = Array.from(rootNamesSet);
+                  const collectedDitches = [];
+
+                  if (ditchNameField && allRoots.length > 0) {
+                    try {
+                      const q = ditchLayer.createQuery();
+                      q.where = allRoots.map(nm => sqlLike(ditchNameField, nm)).join(" OR ");
+                      if (podMultiPoint) {
+                        q.geometry = podMultiPoint;
+                        q.distance = 10000;
+                        q.units = "meters";
+                        q.spatialRelationship = "intersects";
+                      }
+                      q.outFields = ditchOutFields;
+                      q.returnGeometry = true;
+                      q.num = 500;
+                      const res = await ditchLayer.queryFeatures(q);
+                      if (res.features?.length) collectedDitches.push(...res.features);
+                    } catch (err) {
+                      console.warn("[Batch Ditch name+spatial query] failed, retrying name-only:", err);
+                    }
+                    // If spatial+name returned 0 (e.g., multipoint autocast issue), retry name-only
+                    if (collectedDitches.length === 0) {
+                      try {
+                        const q = ditchLayer.createQuery();
+                        q.where = allRoots.map(nm => sqlLike(ditchNameField, nm)).join(" OR ");
+                        q.outFields = ditchOutFields;
+                        q.returnGeometry = true;
+                        q.num = 500;
+                        const res = await ditchLayer.queryFeatures(q);
+                        if (res.features?.length) collectedDitches.push(...res.features);
+                      } catch (err) {
+                        console.warn("[Batch Ditch name-only query] failed:", err);
+                      }
+                    }
+                  }
+
+                  // Spatial fallback only if name queries returned 0
+                  if (collectedDitches.length === 0) {
+                    const dRes = await queryWaterway(
+                      ditchLayer,
+                      [Array.from(ditchNamesSet), allRoots, Array.from(srcNameSet)],
+                      DITCH_LAYER_FIELDS,
+                      podMultiPoint,
+                      dBuf,
+                      "Ditch",
+                      "spatial-first"
+                    );
+                    collectedDitches.push(...dRes.features);
+                    notes.push(`Ditch batch fallback: ${dRes.note}`);
+                  } else {
+                    const matchedNames = Array.from(new Set(collectedDitches.map(f => getAttr(f, DITCH_LAYER_FIELDS) || "Unnamed")));
+                    notes.push(`Ditch batch link: matched ${collectedDitches.length} feature(s) [${matchedNames.join(", ")}] from POD ditches [${Array.from(ditchNamesSet).join(", ")}]`);
+                  }
+                  ditchFeatures = dedupeFeatures(collectedDitches, ditchLayer);
                 }
 
                 // 4. Query linked Streams (optional)
