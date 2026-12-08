@@ -1168,37 +1168,52 @@ System.register(["jimu-core/emotion", "jimu-core", "jimu-arcgis"], function (e, 
                     setDiagnostics(notes);
                     return;
                   }
-                  const numericIds = Array.from(new Set(tokens.map(extractNumericWrId).filter(v => v !== null)));
-                  const stringTokens = Array.from(new Set([
-                    ...tokens,
-                    ...numericIds.map(String)
-                  ]));
+                  const wrNumTokens = tokens.filter(tok => /[A-Za-z]/.test(tok));
+                  const bareNumTokens = tokens.filter(tok => /^\d+$/.test(tok)).map(Number);
                   const isNumericField = fld => /int|double|single|float|oid|number/i.test(String(fld.type || ""));
+                  const wrNumFlds = wrFlds.filter(f => !isNumericField(f) && /wr_?num|water_?right_?num|wrkey|wr_?key/i.test(f.name));
+                  const exactStrFlds = wrNumFlds.length > 0 ? wrNumFlds : wrFlds.filter(f => !isNumericField(f));
+                  const numIdFlds = wrFlds.filter(f => isNumericField(f) && !/wrgt_id_seq/i.test(f.name));
 
                   const allPods = [];
-                  for (let idx = 0; idx < stringTokens.length; idx += 50) {
-                    const strChunk = stringTokens.slice(idx, idx + 50);
-                    const numChunk = Array.from(new Set(strChunk.map(extractNumericWrId).filter(v => v !== null)));
-                    const clauses = [];
-                    for (const fld of wrFlds) {
-                      if (isNumericField(fld)) {
-                        if (numChunk.length > 0) clauses.push(`${fld.name} IN (${numChunk.join(",")})`);
-                      } else {
-                        const list = strChunk.map(s => `'${sqlEsc(s).toUpperCase()}'`).join(",");
-                        clauses.push(`UPPER(${fld.name}) IN (${list})`);
-                      }
+                  // 1a. Full Water Right Numbers (with basin prefix, e.g. "76G 32360 00") -> exact string match only!
+                  if (wrNumTokens.length > 0 && exactStrFlds.length > 0) {
+                    for (let idx = 0; idx < wrNumTokens.length; idx += 50) {
+                      const chunk = wrNumTokens.slice(idx, idx + 50);
+                      const list = chunk.map(s => `'${sqlEsc(s).toUpperCase()}'`).join(",");
+                      const clauses = exactStrFlds.map(fld => `UPPER(${fld.name}) IN (${list})`);
+                      const q = podLayer.createQuery();
+                      q.where = clauses.join(" OR ");
+                      q.outFields = podOutFields;
+                      q.returnGeometry = true;
+                      q.num = 2000;
+                      const res = await podLayer.queryFeatures(q);
+                      if (res.features?.length) allPods.push(...res.features);
                     }
-                    if (clauses.length === 0) continue;
-                    const q = podLayer.createQuery();
-                    q.where = clauses.join(" OR ");
-                    q.outFields = podOutFields;
-                    q.returnGeometry = true;
-                    q.num = 2000;
-                    const res = await podLayer.queryFeatures(q);
-                    if (res.features?.length) allPods.push(...res.features);
+                  }
+                  // 1b. Bare numeric IDs (only if user entered numbers without a basin prefix)
+                  if (bareNumTokens.length > 0) {
+                    const targetNumFlds = numIdFlds.length > 0 ? numIdFlds : wrFlds.filter(isNumericField);
+                    for (let idx = 0; idx < bareNumTokens.length; idx += 50) {
+                      const chunk = bareNumTokens.slice(idx, idx + 50);
+                      const clauses = [];
+                      targetNumFlds.forEach(fld => clauses.push(`${fld.name} IN (${chunk.join(",")})`));
+                      if (clauses.length === 0) {
+                        const strList = chunk.map(n => `'${n}'`).join(",");
+                        wrFlds.filter(f => !isNumericField(f)).forEach(fld => clauses.push(`UPPER(${fld.name}) IN (${strList})`));
+                      }
+                      if (clauses.length === 0) continue;
+                      const q = podLayer.createQuery();
+                      q.where = clauses.join(" OR ");
+                      q.outFields = podOutFields;
+                      q.returnGeometry = true;
+                      q.num = 2000;
+                      const res = await podLayer.queryFeatures(q);
+                      if (res.features?.length) allPods.push(...res.features);
+                    }
                   }
                   podFeatures = dedupeFeatures(allPods, podLayer);
-                  notes.push(`POD batch query matched ${podFeatures.length} POD feature(s) across ${tokens.length} input ID(s) using fields: ${wrFlds.map(f => f.name).join(", ")}`);
+                  notes.push(`POD batch query matched ${podFeatures.length} POD feature(s) across ${tokens.length} input ID(s) using fields: ${(wrNumTokens.length > 0 ? exactStrFlds : wrFlds).map(f => f.name).join(", ")}`);
                 }
 
                 if (podFeatures.length === 0) {
